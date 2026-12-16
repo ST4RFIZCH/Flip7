@@ -68,14 +68,15 @@ thead th{position:sticky;top:0;z-index:2}
 /* The two main lines, below the names and above the totals, have the same thickness; only the lower one is light */
 thead th{border-bottom:0}
 thead th::after,tfoot>tr>*::after{content:"";position:absolute;left:-1px;right:-1px;height:2px;background:var(--soft)}
+thead .corner::after,tfoot>tr>th::after{right:-2px}
 thead th::after{bottom:0;background:var(--line)}tfoot>tr>*::after{top:0}
 .scroll thead button{font-size:16px;font-weight:800;color:var(--cream)}
-tbody th,.corner,tfoot th{position:sticky;left:0;z-index:1;min-width:44px;width:44px;font-size:15px;font-weight:600;color:var(--soft);border-right:1px solid var(--line)}
+tbody th,.corner,tfoot th{position:sticky;left:0;z-index:1;min-width:44px;width:44px;font-size:15px;font-weight:600;color:var(--soft);border-right:2px solid var(--line)} /* as thick as the line below the names */
 thead .corner,tfoot th{z-index:3}
 tfoot>tr>*{position:sticky;bottom:0;z-index:2;height:54px;border-bottom:0}
 tfoot th{z-index:3;font-size:13px;color:var(--cream)}
 tfoot td{font-size:22px;font-weight:800}
-tfoot .rank>*{height:40px;border-top:1px solid var(--line)}
+tfoot .rank>*{height:40px;border-top:2px solid var(--line)}
 tfoot .rank>*::after{content:none}
 tfoot .rank td{font-size:17px;font-weight:700}
 tfoot:has(.rank)>tr:first-child>*{bottom:40px}
@@ -370,7 +371,7 @@ footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
     <button id="clear">Clear All</button><button id="save">Save</button><button class="icon primary" id="next"></button></footer>
 </main>
 <script>
-const VERSION=21; // raise this number with every upload
+const VERSION=23; // raise this number with every upload
 const CACHE='flip7-app';
 const $=id=>document.getElementById(id);
 const icon=(name,size=24)=>`<svg class="i" width="${size}" height="${size}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
@@ -830,8 +831,8 @@ function drawImage(d,time){
   x.fillStyle=c('tile');x.fillRect(0,0,tw,th);
   const line=(px,py,lw,lh,color)=>{x.fillStyle=color;x.fillRect(px,py,lw,lh)},mid=i=>FIRST+col*(i+.5);
   for(let i=1;i<d.rounds;i++)line(0,TOP+ROW*i-.5,tw,1,c('line'));
-  d.ps.forEach((p,i)=>line(FIRST+col*i-.5,0,1,th,c('line')));
-  line(0,TOP-2,tw,2,c('line'));line(0,th-SUM-RANK,tw,2,c('soft'));line(0,th-RANK-.5,tw,1,c('line'));
+  d.ps.forEach((p,i)=>i?line(FIRST+col*i-.5,0,1,th,c('line')):line(FIRST-2,0,2,th,c('line')));
+  line(0,TOP-2,tw,2,c('line'));line(0,th-SUM-RANK,tw,2,c('soft'));line(0,th-RANK-1,tw,2,c('line'));
   font(16,800);d.ps.forEach((p,i)=>text(p.short,mid(i),TOP/2,c('cream'),'center',col-6));
   for(let r=0;r<d.rounds;r++){
     const y=TOP+ROW*(r+.5);
