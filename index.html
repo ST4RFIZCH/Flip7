@@ -59,7 +59,7 @@ dd{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
   </dl>
 </main>
 <script>
-const VERSION=3; // raise this number with every upload
+const VERSION=4; // raise this number with every upload
 const KEY='score-test';
 let scores=[0,0];
 try{const s=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(s)&&s.length===2)scores=s.map(Number)}catch(e){}
@@ -88,7 +88,7 @@ function check(){
   document.documentElement.style.setProperty('--h',innerHeight+'px');
   const app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
   const s=$('status');s.className='status '+(app?'ok':'no');
-  s.querySelector('h1').textContent=app?'Running as an App':'Running in the Browser';
+  s.querySelector('h1').textContent='Version '+VERSION+(app?' – App':' – Browser');
   s.querySelector('p').textContent=app
     ?'No address bar. You should see a yellow line at the very top and a red one at the very bottom.'
     :'In Safari, tap Share, then Add to Home Screen. Open it from the new icon.';
