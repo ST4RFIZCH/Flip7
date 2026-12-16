@@ -2,129 +2,199 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Score Test</title>
-<!-- viewport-fit=cover lets the page reach behind the clock and the home bar -->
+<title>Flip 7 Calculator</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Score Test">
-<meta name="theme-color" content="#12395b">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Flip 7 Score">
+<meta name="theme-color" content="#232152">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<link rel="icon" href="apple-touch-icon.png?v=2">
 <link rel="manifest" href="manifest.json">
 <style>
-:root{--sea:#12395b;--deep:#0c2a45;--cream:#fff3d9;--sun:#ffc23d;--coral:#ff6b52;--mint:#54d6a9}
-/* pan-y: scrolling allowed, pinch and double-tap zoom not */
+/* Bebas Neue, digits only (SIL Open Font License) */
+@font-face{font-family:Num;src:url(data:font/woff2;base64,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) format("woff2")}
+:root{--bg:#232152;--tile:#34316e;--line:#4c4890;--ink:#1d1b47;--cream:#fdf3d3;--soft:#c3bfe6;--orange:#ffab2e;--gold:#ffd84a}
 *{box-sizing:border-box;margin:0;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
-/* --h is the real screen height, set by script. iOS makes "fixed; bottom:0" end too early. */
-html,body{height:var(--h,100vh);background:var(--sea);overflow:hidden;overscroll-behavior:none}
-body{color:var(--cream);font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;
-  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:relative}
-/* Coloured bars on the outermost edges: both visible = the page owns the full screen */
-.edge{position:absolute;left:0;right:0;height:6px;z-index:2}
-.edge.top{top:0;background:var(--sun)}.edge.bottom{bottom:0;background:var(--coral)}
-main{position:absolute;inset:0;display:flex;flex-direction:column;gap:14px;overflow:hidden;
-  padding:calc(env(safe-area-inset-top) + 20px) calc(env(safe-area-inset-right) + 16px)
-          calc(env(safe-area-inset-bottom) + 18px) calc(env(safe-area-inset-left) + 16px)}
-.status h1{font-size:28px;line-height:1.1;font-weight:800}
-.status p{margin-top:6px;font-size:16px;line-height:1.4}
-.ok h1{color:var(--mint)}.no h1{color:var(--sun)}
-.players{flex:1 0 auto;display:grid;grid-auto-rows:1fr;gap:12px}
-.player{background:var(--cream);color:var(--deep);border-radius:22px;padding:14px;min-height:124px;
-  display:grid;grid-template-columns:72px 1fr 72px;align-items:center;text-align:center}
-.name{font-size:17px;font-weight:700}
-.score{font-size:64px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
-button{font:inherit;border:0;color:var(--deep);cursor:pointer}
-.step{height:100%;min-height:72px;border-radius:14px;font-size:38px;font-weight:700}
-.minus{background:#f3dfb6}.plus{background:var(--sun)}
-button:active{transform:scale(.94)}
-button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
-.reset{height:50px;flex:none;border-radius:14px;background:var(--deep);color:var(--cream);font-size:17px;font-weight:700}
-dl{display:grid;grid-template-columns:1fr auto;gap:5px 12px;font-size:15px;flex:none}
-dd{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
-@media (orientation:landscape) and (max-height:500px){main{overflow-y:auto}.players{grid-auto-flow:column;grid-auto-columns:1fr}}
+/* --h is the real screen height, set by script (iOS does not always report it correctly) */
+html,body{height:var(--h,100vh);background:var(--bg);overflow:hidden;overscroll-behavior:none}
+body{position:relative;color:var(--cream);font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+main{position:absolute;inset:0;margin:auto;max-width:600px;max-height:1060px;display:flex;flex-direction:column;gap:14px;
+  padding:var(--top,16px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 14px)}
+
+/* Result */
+.result{flex:1 1 0;min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#score{font:clamp(80px,17vh,176px)/.86 Num,sans-serif;color:var(--cream);padding-top:.06em}
+#score.bump{animation:bump .18s ease-out}
+@keyframes bump{40%{transform:scale(1.07)}}
+#sum{margin-top:4px;min-height:26px;font-size:19px;line-height:26px;font-weight:600;color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+#sum .m{color:var(--orange)}#sum .b{color:var(--gold)}
+
+/* Cards */
+.cards{flex:0 1 auto;display:flex;flex-direction:column;gap:14px}
+.numbers{display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:clamp(62px,11.5vh,128px);gap:8px}
+.mods{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:clamp(50px,7.6vh,84px);gap:8px}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+.card{--c:var(--orange);border-radius:12px;background:var(--tile);box-shadow:inset 0 0 0 1.5px var(--line);
+  font:clamp(38px,7vh,76px)/1 Num,sans-serif;color:var(--c);display:grid;place-items:center;transition:transform .12s,opacity .15s}
+.card span{padding-top:.07em}
+.mods .card{font-size:clamp(32px,5vh,56px);background:#5f3f36;box-shadow:inset 0 0 0 1.5px #a06f3a}
+.mods .card span{display:flex;gap:.13em} /* small space between sign and number */
+.mods b{font-weight:400}
+.mods .x2{--c:#ff8577;background:#752943;box-shadow:inset 0 0 0 1.5px #c24a58}
+.card:active{transform:scale(.94)}
+.card[aria-pressed=true]{background:var(--cream);box-shadow:0 0 0 3px var(--c),0 5px 0 3px rgba(10,8,40,.45);transform:translateY(-2px)}
+.card[aria-pressed=true] span{-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}
+.mods .card[aria-pressed=true]{background:var(--orange);color:var(--cream);box-shadow:0 0 0 3px var(--cream),0 5px 0 3px rgba(10,8,40,.45)}
+.mods .x2[aria-pressed=true]{background:#f0443f}
+.full .numbers .card[aria-pressed=false]{opacity:.3}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+/* Flip 7 bonus: fills up by itself, not a button */
+.bonus{grid-column:span 2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border-radius:12px;color:var(--soft)}
+.bonus p{font-size:16px;line-height:1.2;font-weight:700;text-align:center}
+.pips{display:flex;gap:5px}
+.pips i{width:11px;height:15px;border-radius:3px;box-shadow:inset 0 0 0 1.5px #7772bd}
+.pips i.on{background:var(--gold);box-shadow:none}
+.full .bonus{background:var(--gold);color:var(--ink)}
+.full .bonus p{font-size:19px}
+.full .pips i{background:var(--ink)}
+.bonus.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+
+#clear{flex:none;height:50px;border-radius:12px;font-size:17px;font-weight:700;color:var(--cream);box-shadow:inset 0 0 0 1.5px var(--line)}
+#clear:active{background:var(--tile)}
+#clear:disabled{opacity:.4;cursor:default}
+
+@media (orientation:landscape) and (max-height:520px){
+  main{max-width:none;display:grid;grid-template-columns:1fr 1.7fr;grid-template-rows:1fr auto;gap:10px 20px;padding-top:12px}
+  .cards{grid-column:2;grid-row:1/3;gap:10px;justify-content:center}
+  .numbers{grid-auto-rows:19vh}.mods{grid-template-columns:repeat(6,1fr);grid-auto-rows:17vh}
+  .card{font-size:13vh}.mods .card{font-size:11vh}
+  #score{font-size:34vh}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="inset" style="position:absolute;visibility:hidden;height:env(safe-area-inset-top)"></div>
-<div class="edge top"></div><div class="edge bottom"></div>
-<main>
-  <section class="status" id="status"><h1></h1><p></p></section>
-  <section class="players" id="players"></section>
-  <button class="reset" id="reset">Reset Scores</button>
-  <dl>
-    <dt>Page Size</dt><dd id="page"></dd>
-    <dt>Used Height</dt><dd id="used"></dd>
-    <dt>Screen Size</dt><dd id="screen"></dd>
-    <dt>Version</dt><dd id="version"></dd>
-  </dl>
+<main id="app">
+  <section class="result" aria-live="polite"><div id="score">0</div><div id="sum"></div></section>
+  <section class="cards">
+    <div class="numbers" id="numbers"></div>
+    <div class="mods" id="mods"></div>
+  </section>
+  <button id="clear">Clear All</button>
 </main>
 <script>
-const VERSION=5; // raise this number with every upload
-const KEY='score-test';
-let scores=[0,0];
-try{const s=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(s)&&s.length===2)scores=s.map(Number)}catch(e){}
+const VERSION=2; // raise this number with every upload
+const KEY='flip7-calculator',CACHE='flip7-app';
 const $=id=>document.getElementById(id);
 
-$('players').innerHTML=scores.map((_,i)=>`<div class="player">
-  <button class="step minus" data-i="${i}" data-d="-1" aria-label="Player ${i+1} Minus One">−</button>
-  <div><div class="name">Player ${i+1}</div><div class="score" id="s${i}"></div></div>
-  <button class="step plus" data-i="${i}" data-d="1" aria-label="Player ${i+1} Plus One">+</button></div>`).join('');
+/* ---------- Scoring (official order: add numbers, double, add modifiers, add bonus) ---------- */
+const MODS=['x2','+2','+4','+6','+8','+10'];
+const FLIP=7,BONUS=15;
+function calculate(numbers,mods){
+  const sum=numbers.reduce((a,b)=>a+b,0);
+  const double=mods.includes('x2');
+  const plus=mods.filter(m=>m!=='x2').map(Number);
+  const bonus=numbers.length===FLIP?BONUS:0;
+  return{sum,double,plus,bonus,total:sum*(double?2:1)+plus.reduce((a,b)=>a+b,0)+bonus};
+}
 
+/* ---------- State ---------- */
+let numbers=new Set(),mods=new Set(),undo=null;
+try{
+  const s=JSON.parse(localStorage.getItem(KEY));
+  if(s){numbers=new Set(s.numbers.filter(n=>n>=0&&n<=12).slice(0,FLIP));mods=new Set(s.mods.filter(m=>MODS.includes(m)))}
+}catch(e){}
+
+/* ---------- Cards ---------- */
+const COLORS=['#f03c98','#c9b5a4','#d9e02f','#f4566f','#43c5cc','#3dba53','#c763bd','#e88a86','#a9dc72','#ff9a2b','#f53b3f','#78aaf0','#ab978a'];
+$('numbers').innerHTML=COLORS.map((c,n)=>`<button class="card" data-n="${n}" style="--c:${c}" aria-label="Number ${n}"><span>${n}</span></button>`).join('')
+  +`<div class="bonus" id="bonus"><p id="bonusText"></p><div class="pips">${'<i></i>'.repeat(FLIP)}</div></div>`;
+$('mods').innerHTML=MODS.map(m=>`<button class="card${m==='x2'?' x2':''}" data-m="${m}" aria-label="${m==='x2'?'Times 2':'Plus '+m.slice(1)}"><span><b>${m[0].replace('x','×')}</b><b>${m.slice(1)}</b></span></button>`).join('');
+
+function replay(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
+
+let shown=null;
 function draw(){
-  scores.forEach((v,i)=>$('s'+i).textContent=v);
-  try{localStorage.setItem(KEY,JSON.stringify(scores))}catch(e){}
+  const list=[...numbers].sort((a,b)=>a-b),r=calculate(list,[...mods]);
+  document.querySelectorAll('.card').forEach(b=>
+    b.setAttribute('aria-pressed',b.dataset.n!==undefined?numbers.has(+b.dataset.n):mods.has(b.dataset.m)));
+  $('score').textContent=r.total;
+  if(shown!==null&&shown!==r.total)replay($('score'),'bump');
+  shown=r.total;
+
+  const any=numbers.size+mods.size>0;
+  let t='';
+  if(!any)t='Tap the Cards You Have';
+  else{
+    if(numbers.size||r.double)t=String(r.sum);
+    if(r.double)t+=' <span class="m">× 2</span>';
+    r.plus.sort((a,b)=>a-b).forEach(p=>t+=` <span class="m">${t?'+ ':'+'}${p}</span>`);
+    if(r.bonus)t+=` <span class="b">+ ${r.bonus}</span>`;
+  }
+  $('sum').innerHTML=t;
+
+  const full=numbers.size===FLIP;
+  $('app').classList.toggle('full',full);
+  $('bonusText').textContent=full?'Flip 7! +15':'Flip 7 Bonus';
+  document.querySelectorAll('.pips i').forEach((p,i)=>p.classList.toggle('on',i<numbers.size));
+  $('clear').textContent=undo?'Undo Clear':'Clear All';
+  $('clear').disabled=!any&&!undo;
+  try{localStorage.setItem(KEY,JSON.stringify({numbers:list,mods:[...mods]}))}catch(e){}
 }
-$('players').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;
-  scores[b.dataset.i]=Math.max(0,scores[b.dataset.i]+Number(b.dataset.d));draw();
+
+document.querySelector('.cards').addEventListener('click',e=>{
+  const b=e.target.closest('.card');if(!b)return;
+  const isNumber=b.dataset.n!==undefined,set=isNumber?numbers:mods,v=isNumber?+b.dataset.n:b.dataset.m;
+  if(set.has(v))set.delete(v);
+  else if(isNumber&&numbers.size===FLIP){replay($('bonus'),'shake');return} // the round ends at 7 number cards
+  else set.add(v);
+  undo=null;draw();
 });
-$('reset').addEventListener('click',()=>{scores=[0,0];draw()});
+$('clear').addEventListener('click',()=>{
+  if(undo){[numbers,mods]=undo;undo=null}
+  else{undo=[numbers,mods];numbers=new Set();mods=new Set()}
+  draw();
+});
 
-// Safari's own pinch events, blocked as a second safeguard
-for(const t of ['gesturestart','gesturechange','gestureend'])
-  document.addEventListener(t,e=>e.preventDefault(),{passive:false});
-
-// iOS sometimes reports the height without the clock area (812 instead of 874).
-// If the missing part is exactly that area, use the full screen height.
-// Otherwise (Safari, iPad split view) trust the reported height.
-function fullHeight(app){
+/* ---------- Full screen on iOS ---------- */
+for(const t of ['gesturestart','gesturechange','gestureend'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
+function fit(){
+  const app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
   const long=Math.max(screen.width,screen.height),short=Math.min(screen.width,screen.height);
-  const full=matchMedia('(orientation:portrait)').matches?long:short;
-  const inset=$('inset').offsetHeight;
-  return app&&inset>0&&Math.abs(innerHeight+inset-full)<=2?full:innerHeight;
+  const full=matchMedia('(orientation:portrait)').matches?long:short,inset=$('inset').offsetHeight;
+  // iOS sometimes leaves the clock area out of the height; then use the full screen height
+  const h=app&&inset>0&&Math.abs(innerHeight+inset-full)<=2?full:innerHeight;
+  const s=document.documentElement.style;
+  s.setProperty('--h',h+'px');
+  s.setProperty('--top',Math.max(16,Math.round(inset*1.62))+'px'); // iOS blurs the area just below the clock
 }
+addEventListener('resize',fit);addEventListener('pageshow',fit);
+for(const ms of [100,500,1500])setTimeout(fit,ms);
 
-function check(){
-  const app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
-  const h=fullHeight(app);
-  document.documentElement.style.setProperty('--h',h+'px');
-  const s=$('status');s.className='status '+(app?'ok':'no');
-  s.querySelector('h1').textContent='Version '+VERSION+(app?' – App':' – Browser');
-  s.querySelector('p').textContent=app
-    ?'No address bar. You should see a yellow line at the very top and a red one at the very bottom.'
-    :'In Safari, tap Share, then Add to Home Screen. Open it from the new icon.';
-  $('page').textContent=innerWidth+' × '+innerHeight;
-  $('used').textContent=h;
-  $('screen').textContent=screen.width+' × '+screen.height;
-}
-addEventListener('resize',check);
-for(const ms of [100,500,1500])setTimeout(check,ms); // iOS may correct its numbers shortly after launch
-addEventListener('pageshow',check);
-check();draw();
-$('version').textContent=VERSION;
-
-// Ask the server for the newest version, bypassing the cache, and switch to it if it is newer
+/* ---------- Offline use and automatic updates ---------- */
 async function update(){
   try{
-    const t=await (await fetch('./?t='+Date.now(),{cache:'no-store'})).text();
-    const v=Number((t.match(/const VERSION=(\d+)/)||[])[1]);
-    if(v>VERSION&&new URLSearchParams(location.search).get('v')!==String(v))location.replace('./?v='+v);
+    const res=await fetch('./?t='+Date.now(),{cache:'no-store'});if(!res.ok)return;
+    const html=await res.text(),v=Number((html.match(/const VERSION=(\d+)/)||[])[1]);
+    if(!(v>VERSION)||sessionStorage.getItem('flip7-tried')===String(v))return;
+    sessionStorage.setItem('flip7-tried',v);
+    if(navigator.serviceWorker&&navigator.serviceWorker.controller){
+      const c=await caches.open(CACHE);
+      await c.put('./',new Response(html,{headers:{'Content-Type':'text/html; charset=utf-8'}}));
+      location.reload();
+    }else location.replace('./?v='+v);
   }catch(e){} // offline: keep using this version
 }
+if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
-update();
+
+fit();draw();update();
 </script>
 </body>
 </html>
