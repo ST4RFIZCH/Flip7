@@ -1,10 +1,10 @@
 {
-  "name": "Score Test",
-  "short_name": "Score Test",
+  "name": "Flip 7 Score",
+  "short_name": "Flip 7 Score",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#12395b",
-  "theme_color": "#12395b",
+  "background_color": "#232152",
+  "theme_color": "#232152",
   "icons": [{ "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }]
 }
