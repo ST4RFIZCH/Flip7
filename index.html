@@ -56,10 +56,10 @@ tbody tr:last-child>*{border-bottom:0}
 .scroll button:active{background:var(--line)}
 .scroll button:focus-visible{outline-offset:-3px}
 thead th{position:sticky;top:0;z-index:2}
-/* The two main lines, below the names and above the totals, are drawn exactly alike and without gaps */
+/* The two main lines, below the names and above the totals, have the same thickness; only the lower one is light */
 thead th{border-bottom:0}
 thead th::after,tfoot>tr>*::after{content:"";position:absolute;left:-1px;right:-1px;height:2px;background:var(--soft)}
-thead th::after{bottom:0}tfoot>tr>*::after{top:0}
+thead th::after{bottom:0;background:var(--line)}tfoot>tr>*::after{top:0}
 .scroll thead button{font-size:16px;font-weight:800;color:var(--cream)}
 tbody th,.corner,tfoot th{position:sticky;left:0;z-index:1;min-width:44px;width:44px;font-size:15px;font-weight:600;color:var(--soft);border-right:1px solid var(--line)}
 thead .corner,tfoot th{z-index:3}
@@ -255,7 +255,7 @@ footer .primary:active{background:#ffe98f}
     <button id="clear">Clear All</button><button class="primary" id="save">Save</button></footer>
 </main>
 <script>
-const VERSION=13; // raise this number with every upload
+const VERSION=14; // raise this number with every upload
 const CACHE='flip7-app';
 const $=id=>document.getElementById(id);
 
