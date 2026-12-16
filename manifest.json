@@ -1,6 +1,6 @@
 {
-  "name": "Flip 7 Score",
-  "short_name": "Flip 7 Score",
+  "name": "Flip 7",
+  "short_name": "Flip 7",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
