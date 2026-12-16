@@ -38,7 +38,15 @@ main{position:absolute;inset:0;margin:auto;max-width:600px;max-height:1060px;dis
 .result{position:relative}
 #brutalTag{position:absolute;top:0;right:0;padding:5px 11px;border-radius:12px;background:#f0443f;color:#fff6df;font-size:13px;line-height:1.2;font-weight:700}
 
-#entryTag{position:absolute;top:0;left:0;max-width:64%;padding:5px 11px;border-radius:12px;background:var(--tile);color:var(--cream);font-size:13px;line-height:1.2;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#entryTag{position:absolute;top:0;left:0;max-width:calc(100% - 118px);padding:.38em .75em;border-radius:12px;background:var(--tile);color:var(--cream);font-size:clamp(13px,calc(var(--h)*.0195),17px);line-height:1.2;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* with the name above it, the score gets a little smaller and moves down */
+.entry .result{padding-top:clamp(27px,calc(var(--h)*.044),40px)}
+.entry #score,.vengeance .entry #score{font-size:clamp(64px,calc(var(--h)*.135),140px)}
+#entryTag.new{animation:newPlayer .45s ease-out}
+@keyframes newPlayer{0%{background:var(--gold);color:var(--ink)}60%{background:var(--gold);color:var(--ink)}}
+/* Marks a bust while no cards are selected */
+#bust{position:relative;z-index:1;flex:none;height:34px;padding:0 20px;border-radius:17px;font-size:16px;font-weight:700;color:var(--soft);box-shadow:inset 0 0 0 1.5px var(--line);background:var(--tile)}
+#bust[aria-pressed=true]{background:#f0443f;color:#fff;box-shadow:none}
 
 /* Scoreboard: scrolls in both directions, names, rounds and totals stay in view */
 .head{flex:none;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
@@ -67,35 +75,73 @@ thead .corner,tfoot th{z-index:3}
 tfoot>tr>*{position:sticky;bottom:0;z-index:2;height:54px;border-bottom:0}
 tfoot th{z-index:3;font-size:13px;color:var(--cream)}
 tfoot td{font-size:22px;font-weight:800}
+tfoot .rank>*{height:40px;border-top:1px solid var(--line)}
+tfoot .rank>*::after{content:none}
+tfoot .rank td{font-size:17px;font-weight:700}
+tfoot:has(.rank)>tr:first-child>*{bottom:40px}
 tfoot .win{color:var(--gold)}
 tr>*+*+*{border-left:1px solid var(--line)} /* between the players */
 .now>*{background:var(--now);border-left-color:var(--nowline);border-right-color:var(--nowline)}
 .now th{color:var(--gold);font-weight:800}
+/* The number is centred in its cell; the smaller sign hangs to the left of it */
+.value{position:relative;display:inline-block}
+.sign{position:absolute;right:100%;margin-right:.16em;top:50%;transform:translateY(calc(-52% + 1px));font-style:normal;font-size:.72em;line-height:1}
+tfoot .sign{transform:translateY(-52%)} /* totals: 1 pixel higher than in the rounds */
+.narrow td .long{font-size:.86em}.narrow tfoot td .long{font-size:.77em}
+.scroll tbody th button{font-size:15px;font-weight:600;color:var(--soft)}
+.scroll tbody th button:disabled{cursor:default;background:none}
+.scroll .now th button{color:var(--gold);font-weight:800}
+/* A round selected by its number: the totals then count up to this round */
+.picked>*{background:var(--now);border-left-color:var(--nowline);border-right-color:var(--nowline)}
+.scroll .picked th button{color:var(--cream);font-weight:800}
+tfoot .faint{color:color-mix(in srgb,var(--cream) 45%,var(--tile))}
+#boardTitle{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+#boardTitle .i{display:inline-block;margin-left:8px;color:var(--soft);vertical-align:-1px}
+#boardTitle.editing{display:block;overflow:visible}
+#boardTitle input{outline-offset:-3px;height:40px;font-size:22px;font-weight:800;padding:0 10px}
+.head>div{flex:1}
 .neg{color:#ff8a7d}.nil{color:var(--soft)}
 .empty{margin:auto;text-align:center;font-size:19px;line-height:1.4;font-weight:600;color:var(--soft)}
 .empty button{display:block;margin:18px auto 0;padding:0 24px;height:52px;border-radius:14px;background:var(--gold);color:var(--ink);font-size:17px;font-weight:700}
 
 /* Archive */
 #archive h1{font-size:26px;line-height:1.2;font-weight:800}
-.games{display:grid;grid-template-columns:auto 1fr auto 50px}
-.games>*{display:grid;grid-template-columns:subgrid;align-items:center;border-bottom:1px solid var(--line)}
-.games>*:last-child{border-bottom:0}
-.gamesHead{grid-column:1/-1;position:sticky;top:0;z-index:1;height:38px;background:var(--tile);font-size:14px;font-weight:700;color:var(--soft)}
-.gamesHead span{padding:0 12px}.gamesHead span+span{padding-left:0}
-.gameRow{grid-column:1/-1}
-.scroll .gameRow button{height:64px}
-.scroll .openGame{grid-column:1/4;display:grid;grid-template-columns:subgrid;align-items:center;text-align:left;font-size:16px;font-weight:700}
-.openGame>span{min-width:0;padding:0 12px 0 0;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.openGame>span:first-child{padding-left:12px}
-.openGame small{display:block;font-size:14px;font-weight:600;color:var(--soft);overflow:hidden;text-overflow:ellipsis}
+/* one block per day, with the date above it */
+#archiveWrap .scroll{background:none;border-radius:0}
+.day{font-size:15px;line-height:1.3;font-weight:700;color:var(--soft);padding:0 2px 7px}
+.games+.day{margin-top:20px}
+.games{border-radius:16px;background:var(--tile);overflow:hidden}
+.gameRow{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}
+.gameRow:last-child{border-bottom:0}
+.scroll .openGame{flex:1;min-width:0;height:auto;min-height:66px;padding:9px 0 9px 14px;display:grid;grid-template-columns:minmax(0,1fr) 92px 92px;gap:10px;align-items:center;text-align:left;font-size:16px;line-height:1.25;font-weight:700}
+.openGame>span{min-width:0}
+.openGame .name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.openGame small{display:block;margin-top:2px;font-size:14px;font-weight:600;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .openGame small.brutal{color:#ff8a7d}
-.openGame .won{color:var(--gold);max-width:104px}
-.scroll .binGame{display:grid;place-items:center;color:var(--soft)}
+.openGame .won{color:var(--gold)}.openGame .won b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scroll .binGame{flex:0 0 46px;width:46px;height:auto;display:grid;place-items:center;color:var(--soft)}
 .scroll .binGame:active{background:none}
+/* selecting: circles like in iOS lists */
+.circle{flex:0 0 26px;width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--soft);display:grid;place-items:center;color:transparent}
+.selecting .openGame{grid-template-columns:26px minmax(0,1fr) 92px 92px;padding-right:12px}
+.openGame[aria-checked=true] .circle{background:var(--gold);box-shadow:none;color:var(--ink)}
+.scroll .openGame[aria-checked=true]{background:var(--now)}
 @media (max-width:389px){
-  .games{grid-template-columns:auto 1fr auto 42px}.scroll .openGame{font-size:14.5px}.openGame small{font-size:13px}
-  .openGame>span{padding-right:9px}.openGame .won{max-width:88px}
+  .scroll .openGame{grid-template-columns:minmax(0,1fr) 82px 80px;gap:8px;padding-left:12px;font-size:14.5px}.openGame small{font-size:13px}
+  .selecting .openGame{grid-template-columns:26px minmax(0,1fr) 82px 80px}
+  .scroll .binGame{flex-basis:40px;width:40px}
 }
+
+/* Questions and messages in the middle of the screen */
+#dialog{position:absolute;inset:0;z-index:10;display:grid;place-items:center;padding:24px;background:rgba(8,7,30,.66);touch-action:none}
+#dialog>div{width:100%;max-width:310px;padding:24px 20px 20px;border-radius:22px;background:#2c2963;box-shadow:0 0 0 1.5px #4c4890,0 18px 50px rgba(0,0,0,.45);text-align:center}
+#dialog h2{font-size:23px;line-height:1.25;font-weight:800}
+#dialog p{margin-top:6px;font-size:16px;line-height:1.4;font-weight:600;color:#c3bfe6}
+#dialogButtons{display:flex;gap:10px;margin-top:20px}
+#dialogButtons button{flex:1;height:50px;border-radius:12px;font-size:17px;font-weight:700;background:#4c4890;color:#fdf3d3}
+#dialogButtons .red{background:#f0443f;color:#fff}
+#dialogButtons button:active{filter:brightness(1.15)}
+
 .locked .card{cursor:default}.locked .card:active{transform:none}.locked .card[aria-pressed=true]:active{transform:translateY(-2px)}
 #board.archived thead button{pointer-events:none}
 
@@ -209,14 +255,24 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .bonus.shake{animation:shake .3s}
 @keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
 
-footer{flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.i{display:block;flex:none}
+footer{flex:none;display:flex;gap:8px}
+footer button{flex:1 1 auto;padding:0 6px}
+footer .icon{flex:0 0 50px;padding:0;display:grid;place-items:center}
+footer .fit{flex:0 0 auto;padding:0 15px}
+.gap{flex:1}
+/* "Undo" keeps the width of "New Game" */
+#newGame{display:grid;place-content:center;justify-items:center}
+#newGame::after{content:"New Game";height:0;visibility:hidden;overflow:hidden}
 footer button{white-space:nowrap;height:50px;border-radius:12px;font-size:16px;font-weight:700;color:var(--cream);box-shadow:inset 0 0 0 1.5px var(--line)}
 footer button:active{background:var(--tile)}
 footer button:disabled{opacity:.4;cursor:default}
 .armed,.armed:active,footer .armed:active{background:#f0443f!important;color:#fff!important;box-shadow:none}
 footer .primary{background:var(--gold);color:var(--ink);box-shadow:none}
 footer .primary:active{background:#ffe98f}
-footer .primary:disabled{opacity:1;background:var(--tile);color:var(--soft)}
+footer .primary:disabled{background:var(--gold)}
+footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
+@media (max-width:389px){footer{gap:6px}footer button{font-size:15px}footer .icon{flex-basis:45px}footer .fit{padding:0 11px}}
 
 @media (orientation:landscape) and (max-height:520px){
   main{max-width:none}.start{max-width:none}
@@ -225,9 +281,9 @@ footer .primary:disabled{opacity:1;background:var(--tile);color:var(--soft)}
   .cards{grid-column:2;grid-row:1/3;gap:10px;justify-content:center}
   .numbers{grid-auto-rows:calc(var(--h)*0.19)}.mods{grid-template-columns:repeat(6,1fr);grid-auto-rows:calc(var(--h)*0.17)}
   .card{font-size:calc(var(--h)*0.13)}.mods .card{font-size:calc(var(--h)*0.11)}
-  #score,.vengeance #score{font-size:calc(var(--h)*0.34)}
+  #score,.vengeance #score,.entry #score,.vengeance .entry #score{font-size:calc(var(--h)*0.34)}
   .vengeance .cards{gap:8px}.vengeance .numbers{grid-auto-rows:calc(var(--h)*0.165)}.vengeance .mods{grid-auto-rows:calc(var(--h)*0.14)}.vengeance .bonus{height:30px}
-  .card small{display:none}.lucky .striped{margin:0}footer button{font-size:15px}.game strong{font-size:30px}
+  .card small{display:none}.lucky .striped{margin:0}footer button{font-size:15px}#app footer{gap:6px}#app footer button{padding:0 4px}#app footer .icon{flex-basis:44px;padding:0}#entryTag{max-width:100%}#brutalTag{top:auto;bottom:0}.game strong{font-size:30px}
   .start{display:flex;flex-flow:row wrap;align-content:center;gap:14px}.start h1{flex:0 0 100%}.modeHead{flex:0 0 100%}.modeHead h1{flex:none}.pill{height:44px;margin:0 auto}.pills{flex:0 0 100%}.pills .pill{margin:0}.pill.round{width:44px}.game,.slot{flex:1 1 40%;min-height:180px}.switch{padding:12px 16px 14px 24px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -235,6 +291,7 @@ footer .primary:disabled{opacity:1;background:var(--tile);color:var(--soft)}
 </head>
 <body>
 <div id="inset" style="position:absolute;visibility:hidden;height:env(safe-area-inset-top)"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4.500L7.500 12l7.500 7.500"/></symbol><symbol id="i-next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.500l7.500 7.500L9 19.500"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.500 12.800l5 5L19.500 7"/></symbol><symbol id="i-bin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.500h6V7M6.500 7l.8 12.500h9.400L17.500 7M10 11v5M14 11v5"/></symbol><symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9.500A1.500 1.500 0 0 0 6.500 20h11a1.500 1.500 0 0 0 1.500-1.500V9M10 13h4"/></symbol><symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.500" y="4" width="19" height="16" rx="2.500"/><circle cx="8" cy="9.500" r="1.700"/><path d="M3 17.500l5.200-4.700 3.600 3.200 4.200-4.500 5.500 5.500"/></symbol><symbol id="i-csv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.500 1.500H5.500A2 2 0 0 0 3.500 3.500v17a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2V7.500ZM14.500 1.500V7.500h6" stroke-width="1.800"/><text x="12" y="18" text-anchor="middle" font-size="7.600" font-weight="800" fill="currentColor" stroke="none" font-family="ui-rounded,system-ui,sans-serif">csv</text></symbol><symbol id="i-export" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9H6.500A1.500 1.500 0 0 0 5 10.500v9A1.500 1.500 0 0 0 6.500 21h11a1.500 1.500 0 0 0 1.500-1.500v-9A1.500 1.500 0 0 0 17.500 9H16M12 15V2.500M8 6l4-3.800L16 6"/></symbol><symbol id="i-import" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9H6.500A1.500 1.500 0 0 0 5 10.500v9A1.500 1.500 0 0 0 6.500 21h11a1.500 1.500 0 0 0 1.500-1.500v-9A1.500 1.500 0 0 0 17.500 9H16M12 2v13M8 11.500l4 3.800 4-3.800"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.500L16 4.500a1.800 1.800 0 0 1 2.600 0l.9.900a1.800 1.800 0 0 1 0 2.600L8.500 19Z"/></symbol></svg>
 <main id="start" class="start">
   <h1>Choose Your Game</h1>
   <button class="game" data-game="flip7" style="--b:#ffab2e;--g:#1d1b47">
@@ -246,7 +303,7 @@ footer .primary:disabled{opacity:1;background:var(--tile);color:var(--soft)}
       <span><em class="above">With A</em><strong>Vengeance</strong></span></button>
     <button class="switch" id="brutal" role="switch" aria-checked="false"><span>Brutal Mode</span><i></i></button>
   </div>
-  <button id="openArchive" class="pill"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9.5A1.5 1.5 0 0 0 6.500 20h11a1.500 1.500 0 0 0 1.500-1.500V9M10 13h4"/></svg>Archive</button>
+  <button id="openArchive" class="pill"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-box"/></svg>Archive</button>
 </main>
 
 <main id="mode" class="start" hidden>
@@ -273,34 +330,50 @@ footer .primary:disabled{opacity:1;background:var(--tile);color:var(--soft)}
 <main id="board" hidden>
   <div class="head"><div><p id="boardGame"></p><h1 id="boardTitle"></h1></div><span class="tag" id="boardBrutal">Brutal Mode</span></div>
   <div class="boardWrap" id="boardWrap"></div>
-  <footer id="finishRow"><button class="primary" id="saveImage">Save Image</button><button class="primary" id="toArchive"></button></footer>
-  <footer><button id="boardMenu">Back</button><button id="newGame">New Game</button>
-    <button id="deleteGame">Delete</button><button class="primary" id="archiveImage">Save Image</button></footer>
+  <footer>
+    <button class="icon" id="boardMenu" aria-label="Back"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-back"/></svg></button>
+    <button class="icon" id="deleteGame" aria-label="Delete Game"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-bin"/></svg></button><span class="gap" id="boardGap"></span>
+    <button class="primary" id="score1">Score</button>
+    <button class="icon primary" id="saveImage" aria-label="Save as Image"><svg class="i" width="27" height="27" aria-hidden="true"><use href="#i-image"/></svg></button>
+    <button class="icon primary" id="saveCsv" aria-label="Save as CSV"><svg class="i" width="31" height="31" aria-hidden="true"><use href="#i-csv"/></svg></button>
+    <button class="icon primary" id="toArchive"></button>
+    <button class="fit" id="newGame">New Game</button></footer>
 </main>
 
 <main id="archive" hidden>
-  <h1>Archive</h1>
+  <h1 id="archiveTitle"></h1>
   <div class="boardWrap" id="archiveWrap"></div>
-  <footer><button id="archiveBack">Back</button><button id="deleteAll">Delete All</button></footer>
+  <footer>
+    <button class="icon" id="archiveBack" aria-label="Back"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-back"/></svg></button>
+    <button class="fit" id="selectDone">Done</button>
+    <button id="select"></button>
+    <button class="icon" id="deleteSelected" aria-label="Delete Selected"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-bin"/></svg></button>
+    <button class="icon" id="importGames" aria-label="Import"><svg class="i" width="26" height="26" aria-hidden="true"><use href="#i-import"/></svg></button>
+    <button class="icon" id="exportGames" aria-label="Export"><svg class="i" width="26" height="26" aria-hidden="true"><use href="#i-export"/></svg></button></footer>
+  <input type="file" id="file" hidden>
 </main>
+
+<div id="dialog" hidden><div role="alertdialog" aria-modal="true" aria-labelledby="dialogTitle" aria-describedby="dialogText">
+  <h2 id="dialogTitle"></h2><p id="dialogText"></p><div id="dialogButtons"></div></div></div>
 
 <div id="picture" hidden><p>Press and Hold the Image to Save It</p><div><img alt="Scoreboard"></div><button id="pictureClose">Close</button></div>
 
 <main id="app" hidden>
-  <section class="result" aria-live="polite"><div id="entryTag" hidden></div><div id="brutalTag" hidden>Brutal Mode</div><div id="score">0</div><div id="sum"></div></section>
+  <section class="result" aria-live="polite"><div id="entryTag" hidden></div><div id="brutalTag" hidden>Brutal Mode</div><div id="score">0</div><div id="sum"></div><button id="bust" aria-pressed="false" hidden>Bust</button></section>
   <section class="cards">
     <div class="numbers" id="numbers"></div>
     <div class="mods" id="mods"></div>
   </section>
   <footer>
-    <button id="back">Back</button>
-    <button id="cancel">Cancel</button><button id="remove">Delete</button>
-    <button id="clear">Clear All</button><button class="primary" id="save">Save</button></footer>
+    <button class="icon" id="back" aria-label="Back"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-back"/></svg></button>
+    <button id="cancel">Cancel</button><button class="icon" id="remove" aria-label="Delete"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-bin"/></svg></button>
+    <button id="clear">Clear All</button><button id="save">Save</button><button class="icon primary" id="next"></button></footer>
 </main>
 <script>
-const VERSION=17; // raise this number with every upload
+const VERSION=21; // raise this number with every upload
 const CACHE='flip7-app';
 const $=id=>document.getElementById(id);
+const icon=(name,size=24)=>`<svg class="i" width="${size}" height="${size}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 
 /* ---------- The two games ---------- */
 const FLIP=7,BONUS=15;
@@ -412,17 +485,23 @@ const boards={};
 for(const name of Object.keys(GAMES)){
   const b=load('flip7-board-'+name,{}),ok=e=>e&&Array.isArray(e)?e:[];
   const tidy=t=>t?Array.from({length:SLOTS},(_,i)=>ok(t[i])):null;
-  // archivedId: the archive entry this game was saved as; last, lastId: the previous game, for "Undo"
-  boards[name]={entries:tidy(b.entries||[]),last:tidy(b.last),archivedId:b.archivedId||null,lastId:b.lastId||null};
+  // archivedId: the archive entry this game was saved as; title: only if edited; last...: the previous game, for "Undo"
+  boards[name]={entries:tidy(b.entries||[]),last:tidy(b.last),archivedId:b.archivedId||null,lastId:b.lastId||null,title:String(b.title||''),lastTitle:String(b.lastTitle||'')};
 }
 const saveBoard=()=>store('flip7-board-'+game,boards[game]);
 const signed=v=>v>0?'+'+v:v<0?'−'+-v:'–';
+const signedHtml=v=>v?`<span class="value${Math.abs(v)>99?' long':''}"><i class="sign">${v>0?'+':'−'}</i>${Math.abs(v)}</span>`:'–';
 const minus=v=>String(v).replace('-','−');
 
-/* ---------- Archive: finished games, read only ----------
-   {id, time, game, brutal, rounds, players:[{name,short}], entries:[one list per player]} */
+/* ---------- Archive: finished games, read only except for the title ----------
+   {id, time, title, game, brutal, rounds, players:[{name,short}], entries:[one list per player]} */
 let archive=load('flip7-archive',[]);
 archive=(Array.isArray(archive)?archive:[]).filter(a=>a&&GAMES[a.game]&&Array.isArray(a.players)&&Array.isArray(a.entries));
+const ROMAN=['I','II','III','IV','V','VI','VII','VIII'];
+/* 1 for the best; equal values share a rank, and the next one is skipped */
+const ranks=sums=>sums.map(v=>1+sums.filter(x=>x>v).length);
+const sortArchive=()=>archive.sort((a,b)=>b.time-a.time);
+sortArchive();
 function storeArchive(){try{localStorage.setItem('flip7-archive',JSON.stringify(archive));return true}catch(e){return false}}
 let viewing=null; // the archived game on screen, or null for the running game
 const brutalNow=()=>viewing?viewing.brutal:brutal&&game==='vengeance';
@@ -445,105 +524,269 @@ function sheet(a=viewing){
   const open=ps.map(p=>p.next).filter(i=>i>=0),now=open.length?Math.min(...open):-1;
   const best=Math.max(...ps.map(p=>p.total)),winners=ps.length&&now<0?ps.filter(p=>p.total===best):[];
   const result=!winners.length?'':winners.length>1?'Tie: '+winners.map(p=>p.short).join(' & '):winners[0].name+' Wins!';
-  return{ps,rounds,now,winners,result,game:name,brutal:hard};
+  const own=(a?a.title:boards[name].title)||'';
+  const latest=Math.max(-1,...ps.map(p=>p.values.reduce((x,v,i)=>v===null?x:i,-1))); // last round with at least one value
+  return{ps,rounds,now,latest,winners,result,title:own||result,game:name,brutal:hard};
 }
 /* The finished game in the form it is archived */
 const record=d=>({game:d.game,brutal:d.brutal,rounds:d.rounds,players:d.ps.map(p=>({name:p.name,short:p.short})),entries:d.ps.map(p=>p.entries.slice(0,d.rounds))});
 const isArchived=d=>{
   const a=archive.find(a=>a.id===boards[game].archivedId);if(!a)return false;
-  const{id,time,...rest}=a;return JSON.stringify(rest)===JSON.stringify(record(d));
+  const{id,time,title,...rest}=a;return JSON.stringify(rest)===JSON.stringify(record(d));
 };
 
 let boardPos=null; // where the board was scrolled to when a field was opened
+let picked=null; // the round selected by its number, or null
 function drawBoard(follow=true){
-  const d=sheet(),{ps,rounds:n,now,winners}=d,wrap=$('boardWrap'),b=viewing?null:boards[game];
+  const d=sheet(),{ps,rounds:n,now,latest,winners}=d,wrap=$('boardWrap'),b=viewing?null:boards[game],done=winners.length>0;
+  if(picked!==null&&picked>latest)picked=null;
+  const reach=Math.max(latest,now); // the current round can always be selected, later ones cannot
   $('board').classList.toggle('archived',!!viewing);
   $('boardGame').textContent=gameTitle(game)+(viewing?` · ${dateOf(viewing.time)}, ${timeOf(viewing.time)}`:'');
   $('boardBrutal').hidden=!d.brutal;
-  $('finishRow').hidden=!!viewing||!winners.length;
-  for(const id of ['deleteGame','archiveImage'])$(id).hidden=!viewing;
+  $('deleteGame').hidden=!viewing;
+  $('boardGap').hidden=!viewing&&ps.length>0&&!done;
+  $('score1').hidden=!!viewing||!ps.length||done;
+  for(const id of ['saveImage','saveCsv'])$(id).hidden=!done;
+  $('toArchive').hidden=!done||!!viewing;
   $('newGame').hidden=!!viewing;
   if(b){
-    const started=b.entries.some(e=>e.some(Boolean));
+    const started=b.entries.some(e=>e.some(Boolean)),saved=done&&isArchived(d);
     $('newGame').textContent=!started&&b.last?'Undo':'New Game';
     $('newGame').disabled=!started&&!b.last;
-    const saved=winners.length&&isArchived(d);
-    $('toArchive').textContent=saved?'Saved in Archive':'Save to Archive';
-    $('toArchive').disabled=!!saved;
+    $('toArchive').innerHTML=icon(saved?'check':'box',26);
+    $('toArchive').setAttribute('aria-label',saved?'Saved in Archive':'Save to Archive');
+    $('toArchive').disabled=saved;
   }
+  $('boardTitle').classList.remove('editing');
   if(!ps.length){
     $('boardTitle').textContent='Scoreboard';
     wrap.innerHTML='<div class="empty">No Players Yet<button id="addPlayers">Add Players</button></div>';
     $('addPlayers').addEventListener('click',()=>go('options',game));
     return;
   }
-  $('boardTitle').textContent=now>=0?`Round ${now+1} of ${n}`:d.result;
+  if(done)$('boardTitle').innerHTML=clean(d.title)+icon('pen',18);
+  else $('boardTitle').textContent=`Round ${now+1} of ${n}`;
   let h='<div class="scroll"><table><thead><tr><th class="corner"></th>'+ps.map(p=>`<th><button data-slot="${p.slot}" aria-label="${viewing?'':'Add Score for '}${clean(p.name)}">${clean(p.short)}</button></th>`).join('')+'</tr></thead><tbody>';
-  for(let i=0;i<n;i++)h+=`<tr${i===now?' class="now"':''}><th>${i+1}</th>`+ps.map(p=>{
+  for(let i=0;i<n;i++)h+=`<tr class="${i===now?'now':''}"><th><button data-pick="${i}" aria-pressed="false" aria-label="Totals up to Round ${i+1}"${i>reach?' disabled':''}>${i+1}</button></th>`+ps.map(p=>{
     const v=p.values[i];
-    return `<td><button data-slot="${p.slot}" data-round="${i}" aria-label="${clean(p.name)}, Round ${i+1}, ${v===null?'Empty':v}"${v<0?' class="neg"':v===0?' class="nil"':''}>${v===null?'':signed(v)}</button></td>`}).join('')+'</tr>';
-  h+='</tbody><tfoot><tr><th>Total</th>'+ps.map(p=>`<td${winners.includes(p)?' class="win"':''}>${minus(p.total)}</td>`).join('')+'</tr></tfoot></table></div>';
+    return `<td><button data-slot="${p.slot}" data-round="${i}" aria-label="${clean(p.name)}, Round ${i+1}, ${v===null?'Empty':v}"${v<0?' class="neg"':v===0?' class="nil"':''}>${v===null?'':signedHtml(v)}</button></td>`}).join('')+'</tr>';
+  h+='</tbody><tfoot><tr><th>Total</th>'+ps.map(()=>'<td></td>').join('')+'</tr>'+(done?'<tr class="rank"><th>Rank</th>'+ps.map(()=>'<td></td>').join('')+'</tr>':'')+'</tfoot></table></div>';
   wrap.innerHTML=h;
+  drawTotals(d);
   const sc=wrap.querySelector('.scroll');
   // If not all players fit, cut off the last visible column, as a hint that there is more to the right
   const space=wrap.clientWidth-45;
   if(ps.length*54>space)sc.style.setProperty('--col',space/(Math.floor(space/54-.45)+.45)+'px');
+  sc.classList.toggle('narrow',Math.max(54,space/ps.length)<62); // three digits and a sign need a little less size then
   if(boardPos)[sc.scrollLeft,sc.scrollTop]=boardPos;
   boardPos=null;
   const row=sc.querySelector('.now'); // keep the current round in view
   if(row&&follow){const top=row.offsetTop-46,bottom=row.offsetTop+row.offsetHeight+56;
     if(top<sc.scrollTop)sc.scrollTop=top;else if(bottom>sc.scrollTop+sc.clientHeight)sc.scrollTop=bottom-sc.clientHeight}
 }
+/* The bottom row and the highlighted round. With a selected round, the totals count up to and including it. */
+function drawTotals(d=sheet()){
+  const wrap=$('boardWrap'),faint=picked!==null&&picked<d.latest;
+  wrap.querySelectorAll('tbody tr').forEach((tr,i)=>{
+    tr.classList.toggle('picked',i===picked);
+    tr.classList.toggle('now',i===d.now&&picked===null);
+    tr.querySelector('[data-pick]').setAttribute('aria-pressed',i===picked);
+  });
+  const sums=d.ps.map(p=>faint?p.values.slice(0,picked+1).reduce((x,v)=>x+(v||0),0):p.total),place=ranks(sums);
+  const fill=(row,html)=>wrap.querySelectorAll(row+' td').forEach((td,i)=>{
+    td.innerHTML=html(i);
+    td.className=faint?'faint':d.winners.includes(d.ps[i])?'win':'';
+  });
+  fill('tfoot tr:first-child',i=>sums[i]<0?signedHtml(sums[i]):sums[i]);
+  fill('tfoot .rank',i=>ROMAN[place[i]-1]);
+}
+const scrollPos=()=>{const sc=$('boardWrap').querySelector('.scroll');return [sc.scrollLeft,sc.scrollTop]};
 $('boardWrap').addEventListener('click',e=>{
+  const pick=e.target.closest('button[data-pick]');
+  if(pick){ // the current round, or the same round again: back to the full totals
+    const i=+pick.dataset.pick,d=sheet();
+    picked=picked===i||(i===d.now&&i>=d.latest)?null:i;drawTotals(d);return;
+  }
   const b=e.target.closest('button[data-slot]');if(!b||(viewing&&b.dataset.round===undefined))return;
-  const slot=+b.dataset.slot,round=b.dataset.round===undefined?sheet().ps.find(p=>p.slot===slot).next:+b.dataset.round;
+  const d=sheet(),slot=+b.dataset.slot,round=b.dataset.round===undefined?d.ps.find(p=>p.slot===slot).next:+b.dataset.round;
   if(round<0)return; // a tapped name adds the player's next open round
-  const sc=$('boardWrap').querySelector('.scroll'),now=sc.querySelector('.now');
-  const pos=[sc.scrollLeft,sc.scrollTop];
-  go('app',game,{slot,round,pos,current:!!now&&round>=now.rowIndex-1});
+  go('app',game,{slot,round,pos:scrollPos(),current:d.now>=0&&round>=d.now});
+});
+/* "Score": the first round that is not complete, and there the first player without a value */
+$('score1').addEventListener('click',()=>{
+  const d=sheet(),p=d.ps.find(p=>p.values[d.now]===null);
+  if(p)go('app',game,{slot:p.slot,round:d.now,pos:scrollPos(),current:true});
 });
 $('newGame').addEventListener('click',()=>{
   const b=boards[game];
-  if(b.entries.some(e=>e.some(Boolean))){b.last=b.entries;b.lastId=b.archivedId;b.entries=Array.from({length:SLOTS},()=>[]);b.archivedId=null}
-  else if(b.last){b.entries=b.last;b.archivedId=b.lastId;b.last=b.lastId=null}
-  saveBoard();drawBoard();
+  if(b.entries.some(e=>e.some(Boolean))){
+    Object.assign(b,{last:b.entries,lastId:b.archivedId,lastTitle:b.title,entries:Array.from({length:SLOTS},()=>[]),archivedId:null,title:''});
+  }else if(b.last)Object.assign(b,{entries:b.last,archivedId:b.lastId,title:b.lastTitle,last:null,lastId:null,lastTitle:''});
+  picked=null;saveBoard();drawBoard();
 });
 $('toArchive').addEventListener('click',()=>{
   const d=sheet(),b=boards[game],before=archive,time=Date.now();
   if(!d.winners.length)return;
   // saving a corrected game again replaces its earlier copy
-  archive=[{id:time,time,...record(d)},...archive.filter(a=>a.id!==b.archivedId)];
-  if(!storeArchive()){archive=before;$('toArchive').textContent='Storage Full';return}
-  b.archivedId=time;saveBoard();drawBoard();
+  archive=[{id:time,time,title:b.title,...record(d)},...archive.filter(a=>a.id!==b.archivedId)];
+  if(!storeArchive()){archive=before;message('Storage Full','The Game Could Not Be Saved');return}
+  b.archivedId=time;saveBoard();boardPos=scrollPos();drawBoard();
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 });
 
+/* ---------- Title of a finished game: tap to edit, empty means "... Wins!" ---------- */
+const TITLE=40;
+function setTitle(text){
+  const t=text.trim().slice(0,TITLE),d=sheet(),title=t===d.result?'':t;
+  const id=viewing?viewing.id:boards[game].archivedId;
+  if(!viewing)boards[game].title=title;
+  // the running game and its copy in the archive keep the same title
+  const copy=archive.find(a=>a.id===id);
+  if(copy){copy.title=title;storeArchive()}
+  if(viewing)for(const[name,b]of Object.entries(boards)){
+    if(b.archivedId===id)b.title=title;else if(b.lastId===id)b.lastTitle=title;else continue;
+    store('flip7-board-'+name,b);
+  }else saveBoard();
+}
+$('boardTitle').addEventListener('click',()=>{
+  const h=$('boardTitle'),d=sheet();
+  if(!d.winners.length||h.classList.contains('editing'))return;
+  h.classList.add('editing');
+  h.innerHTML=`<input maxlength="${TITLE}" aria-label="Title" placeholder="${clean(d.result)}" value="${clean(d.title)}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words" enterkeyhint="done">`;
+  const input=h.firstChild,ofGame=game,ofView=viewing;
+  let open=true;
+  const close=keep=>{
+    if(!open)return;open=false;
+    if(keep&&game===ofGame&&viewing===ofView)setTitle(input.value);
+    if(view==='board'&&game===ofGame){h.classList.remove('editing');h.innerHTML=clean(sheet().title)+icon('pen',18)}
+  };
+  input.addEventListener('keydown',e=>{if(e.key==='Enter')input.blur();if(e.key==='Escape')close(false)});
+  input.addEventListener('blur',()=>close(true));
+  input.focus();input.select();
+});
+
+/* ---------- Questions and messages ---------- */
+function dialog(title,text,buttons){
+  $('dialogTitle').textContent=title;$('dialogText').textContent=text;$('dialogText').hidden=!text;
+  $('dialogButtons').innerHTML=buttons.map(b=>`<button${b.red?' class="red"':''}>${b.label}</button>`).join('');
+  [...$('dialogButtons').children].forEach((e,i)=>e.addEventListener('click',()=>{$('dialog').hidden=true;if(buttons[i].action)buttons[i].action()}));
+  $('dialog').hidden=false;
+}
+const message=(title,text='')=>dialog(title,text,[{label:'OK'}]);
+
 /* ---------- List of archived games ---------- */
-const BIN='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.500h6V7M6.500 7l.8 12.500h9.400L17.500 7M10 11v5M14 11v5"/></svg>';
-let archivePos=0;
+const games=n=>n+(n===1?' Game':' Games');
+let archivePos=0,selecting=false;
+const chosen=new Set(); // ids of the selected games
 function drawArchive(){
-  $('deleteAll').disabled=!archive.length;
-  if(!archive.length){$('archiveWrap').innerHTML='<div class="empty">No Saved Games Yet</div>';return}
-  $('archiveWrap').innerHTML='<div class="scroll"><div class="games"><div class="gamesHead"><span>Date</span><span>Game</span><span>Winner</span></div>'+archive.map(a=>{
-    const d=sheet(a),tie=d.winners.length>1;
-    return `<div class="gameRow"><button class="openGame" data-id="${a.id}"><span>${dateOf(a.time)}<small>${timeOf(a.time)}</small></span>`
+  const list=$('archiveWrap');
+  if(!archive.length)selecting=false;
+  $('archiveTitle').textContent=!selecting?'Archive':chosen.size?games(chosen.size)+' Selected':'Select Games';
+  $('archiveBack').hidden=$('importGames').hidden=selecting;
+  $('selectDone').hidden=$('deleteSelected').hidden=!selecting;
+  $('select').textContent=!selecting?'Select':chosen.size===archive.length?'Deselect All':'Select All';
+  $('select').disabled=!archive.length;
+  $('deleteSelected').disabled=!chosen.size;
+  $('exportGames').disabled=selecting?!chosen.size:!archive.length;
+  $('exportGames').classList.toggle('primary',selecting&&chosen.size>0);
+  list.classList.toggle('selecting',selecting);
+  if(!archive.length){list.innerHTML='<div class="empty">No Saved Games Yet</div>';return}
+  let h='<div class="scroll">',day='';
+  for(const a of archive){
+    const d=sheet(a),tie=d.winners.length>1,date=dateOf(a.time),on=chosen.has(a.id);
+    if(date!==day){h+=(day?'</div>':'')+`<h2 class="day">${date}</h2><div class="games">`;day=date}
+    h+=`<div class="gameRow"><button class="openGame" data-id="${a.id}"${selecting?` role="checkbox" aria-checked="${on}"`:''}>`
+      +(selecting?`<span class="circle">${icon('check',17)}</span>`:'')
+      +`<span><span class="name">${clean(d.title)}</span><small>${timeOf(a.time)}</small></span>`
       +`<span>${a.game==='vengeance'?'Vengeance':'Flip 7'}${a.brutal?'<small class="brutal">Brutal Mode</small>':''}</span>`
-      +`<span class="won">${tie?'Tie':clean(d.winners[0].name)}<small>${tie?clean(d.winners.map(p=>p.short).join(' & ')):minus(d.winners[0].total)+' Points'}</small></span></button>`
-      +`<button class="binGame" data-id="${a.id}" aria-label="Delete Game of ${dateOf(a.time)}, ${timeOf(a.time)}">${BIN}</button></div>`}).join('')+'</div></div>';
-  $('archiveWrap').querySelector('.scroll').scrollTop=archivePos;
+      +`<span class="won"><b>${tie?'Tie':clean(d.winners[0].name)}</b><small>${tie?clean(d.winners.map(p=>p.short).join(' & ')):minus(d.winners[0].total)+' Points'}</small></span></button>`
+      +(selecting?'':`<button class="binGame" data-id="${a.id}" aria-label="Delete ${clean(d.title)}, ${date}, ${timeOf(a.time)}">${icon('bin',22)}</button>`)+'</div>';
+  }
+  list.innerHTML=h+'</div></div>';
+  list.querySelector('.scroll').scrollTop=archivePos;
 }
 function removeGames(keep){archive=archive.filter(keep);storeArchive()}
 const keepPos=()=>{const sc=$('archiveWrap').querySelector('.scroll');archivePos=sc?sc.scrollTop:0};
+function setSelecting(on,all=false){
+  keepPos();selecting=on;chosen.clear();
+  if(all)for(const a of archive)chosen.add(a.id);
+  drawArchive();
+}
 $('archiveWrap').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const id=+b.dataset.id;keepPos();
-  if(b.classList.contains('binGame'))twoTaps(b,()=>{removeGames(a=>a.id!==id);drawArchive()});
+  if(selecting){if(!chosen.delete(id))chosen.add(id);drawArchive()}
+  else if(b.classList.contains('binGame'))twoTaps(b,()=>{keepPos();removeGames(a=>a.id!==id);drawArchive()});
   else{viewing=archive.find(a=>a.id===id);go('board',viewing.game)}
 });
-$('deleteAll').addEventListener('click',()=>twoTaps($('deleteAll'),()=>{removeGames(()=>false);archivePos=0;drawArchive()}));
+$('select').addEventListener('click',()=>{
+  if(!selecting)return setSelecting(true);
+  keepPos();
+  if(chosen.size===archive.length)chosen.clear();else for(const a of archive)chosen.add(a.id);
+  drawArchive();
+});
+$('selectDone').addEventListener('click',()=>setSelecting(false));
+/* The question appears in the middle, so that the finger has to move to another place */
+$('deleteSelected').addEventListener('click',()=>dialog('Are you sure ?',games(chosen.size)+' Will Be Deleted',[{label:'No'},{label:'Yes',red:true,action(){
+  keepPos();removeGames(a=>!chosen.has(a.id));chosen.clear();selecting=false;drawArchive();
+}}]));
 $('deleteGame').addEventListener('click',()=>twoTaps($('deleteGame'),()=>{const id=viewing.id;removeGames(a=>a.id!==id);go('archive',null)}));
 $('archiveBack').addEventListener('click',()=>go('start',null));
 $('openArchive').addEventListener('click',()=>{archivePos=0;go('archive',null)});
+
+/* ---------- .fl7 files: exchange archived games ----------
+   {"app":"Flip 7 Score","format":1,"games":[...]}, each game as it is stored in the archive */
+const FORMAT=1;
+$('exportGames').addEventListener('click',()=>{
+  if(!selecting)return setSelecting(true,true); // starts with all games selected
+  const list=archive.filter(a=>chosen.has(a.id));if(!list.length)return;
+  const name=list.length===1?fileName(list[0].game,list[0].time):`Flip 7 Archive ${stamp(Date.now())}`;
+  shareFile(new File([JSON.stringify({app:'Flip 7 Score',format:FORMAT,games:list})],name+'.fl7',{type:'application/octet-stream'}),()=>{if(selecting)setSelecting(false)});
+});
+/* iPhones may grey out files with an unknown extension if the picker filters by type, so it shows all files and the content is checked here */
+$('importGames').addEventListener('click',()=>{$('file').value='';$('file').click()});
+$('file').addEventListener('change',async()=>{
+  const file=$('file').files[0];if(!file)return;
+  let data=null;
+  try{if(file.size<2e7)data=JSON.parse(await file.text())}catch(e){}
+  if(!data||data.app!=='Flip 7 Score'||!Array.isArray(data.games))return message('Cannot Open This File','Please Choose a .fl7 File');
+  if(data.format>FORMAT)return message('Cannot Open This File','It Was Made with a Newer Version of This App');
+  const before=archive,same=a=>{const{id,title,...rest}=a;return JSON.stringify(rest)};
+  const known=new Set(archive.map(same)),ids=new Set(archive.map(a=>a.id)),added=[];
+  let double=0,broken=0;
+  for(const raw of data.games){
+    const a=checkGame(raw);
+    if(!a){broken++;continue}
+    if(known.has(same(a))){double++;continue}
+    while(ids.has(a.id))a.id++;
+    ids.add(a.id);known.add(same(a));added.push(a);
+  }
+  archive=[...archive,...added];sortArchive();
+  if(added.length&&!storeArchive()){archive=before;return message('Storage Full','No Games Were Added')}
+  archivePos=0;if(view==='archive')drawArchive();
+  message(games(added.length)+' Added',[double&&games(double)+' Already in the Archive',broken&&games(broken)+' Could Not Be Read'].filter(Boolean).join(', '));
+});
+/* Takes over only what belongs to a finished game. The file comes from outside, so nothing in it is trusted. */
+function checkGame(a){
+  try{
+    const g=GAMES[Object.hasOwn(GAMES,a.game)?a.game:''],time=Math.round(Number(a.time)),rounds=Number(a.rounds);
+    if(!g||!(time>0&&time<8e15)||!Number.isInteger(rounds)||rounds<1||rounds>MAXROUNDS)return null;
+    if(!Array.isArray(a.players)||!a.players.length||a.players.length>SLOTS||!Array.isArray(a.entries)||a.entries.length!==a.players.length)return null;
+    const str=(v,n)=>typeof v==='string'?Array.from(v.trim()).slice(0,n).join(''):'';
+    const players=a.players.map(p=>({name:str(p.name,14)||str(p.short,4),short:str(p.short,4)||suggest(str(p.name,14))}));
+    if(players.some(p=>!p.name))return null;
+    const entries=a.entries.map(list=>{
+      if(!Array.isArray(list)||list.length!==rounds)throw 0;
+      return list.map(e=>{
+        const n=g.numbers.filter(x=>e.n.includes(x)),m=g.mods.filter(x=>e.m.includes(x));
+        if(n.length!==e.n.length||m.length!==e.m.length||n.length>FLIP)throw 0;
+        return{n,m:[...e.m]};
+      });
+    });
+    return{id:time,time,title:str(a.title,TITLE),game:a.game,brutal:a.game==='vengeance'&&a.brutal===true,rounds,players,entries};
+  }catch(e){return null}
+}
 
 /* Deleting needs two taps: the first turns the button red, a tap anywhere else turns it back */
 let armed=null,armedAt=0;
@@ -557,14 +800,21 @@ document.addEventListener('pointerdown',e=>{if(armed&&!armed.contains(e.target))
 /* ---------- Image of the whole scoreboard ---------- */
 function drawImage(d,time){
   const css=getComputedStyle(document.documentElement),c=n=>css.getPropertyValue('--'+n).trim();
-  const M=22,HEAD=100,FIRST=52,ROW=40,TOP=46,SUM=52,col=Math.max(64,(400-FIRST)/d.ps.length);
-  const tw=FIRST+col*d.ps.length,th=TOP+ROW*d.rounds+SUM,w=tw+2*M,h=HEAD+th+M;
+  const M=22,HEAD=100,FIRST=52,ROW=40,TOP=46,SUM=52,RANK=40,col=Math.max(64,(400-FIRST)/d.ps.length);
+  const tw=FIRST+col*d.ps.length,th=TOP+ROW*d.rounds+SUM+RANK,w=tw+2*M,h=HEAD+th+M;
   // as sharp as possible within the size that iPhones can handle
   const scale=Math.min(3,Math.sqrt(16e6/(w*h)),8000/h);
   const cv=document.createElement('canvas');cv.width=Math.floor(w*scale);cv.height=Math.floor(h*scale);
   const x=cv.getContext('2d');x.scale(scale,scale);
   const font=(size,weight)=>x.font=`${weight} ${size}px ui-rounded,"SF Pro Rounded",system-ui,sans-serif`;
   const text=(t,px,py,color,align='center',max)=>{x.fillStyle=color;x.textAlign=align;x.fillText(t,px,py,max)};
+  // the number is centred, the smaller sign stands to the left of it
+  const value=(v,px,py,size,weight,color)=>{
+    if(!v){font(size,weight);return text('–',px,py,color)}
+    const sign=v>0?'+':'−',num=String(Math.abs(v)),small=size*.72,space=size*.11;
+    font(small,weight);const sw=x.measureText(sign).width;font(size,weight);const nw=x.measureText(num).width,left=px-nw/2;
+    text(num,left,py,color,'left');font(small,weight);text(sign,left-space-sw,py,color,'left');
+  };
   x.textBaseline='middle';x.fillStyle=c('bg');x.fillRect(0,0,w,h);
   font(15,600);text(gameTitle(d.game),M,30,c('soft'),'left');
   text(`${dateOf(time)}, ${timeOf(time)}`,w-M,30,c('soft'),'right');
@@ -573,47 +823,82 @@ function drawImage(d,time){
     font(13,700);const bw=x.measureText('Brutal Mode').width+22;room-=bw+12;
     x.fillStyle='#f0443f';x.beginPath();round(x,w-M-bw,50,bw,28,14);x.fill();text('Brutal Mode',w-M-bw/2,64.500,'#fff6df');
   }
-  font(26,800);text(d.result,M,64,c('cream'),'left',room);
+  let size=26;font(size,800);
+  while(size>14&&x.measureText(d.title).width>room)font(--size,800); // long titles get smaller
+  text(d.title,M,64,c('cream'),'left',room);
   x.save();x.translate(M,HEAD);x.beginPath();round(x,0,0,tw,th,16);x.clip();
   x.fillStyle=c('tile');x.fillRect(0,0,tw,th);
   const line=(px,py,lw,lh,color)=>{x.fillStyle=color;x.fillRect(px,py,lw,lh)},mid=i=>FIRST+col*(i+.5);
   for(let i=1;i<d.rounds;i++)line(0,TOP+ROW*i-.5,tw,1,c('line'));
   d.ps.forEach((p,i)=>line(FIRST+col*i-.5,0,1,th,c('line')));
-  line(0,TOP-2,tw,2,c('line'));line(0,th-SUM,tw,2,c('soft'));
+  line(0,TOP-2,tw,2,c('line'));line(0,th-SUM-RANK,tw,2,c('soft'));line(0,th-RANK-.5,tw,1,c('line'));
   font(16,800);d.ps.forEach((p,i)=>text(p.short,mid(i),TOP/2,c('cream'),'center',col-6));
   for(let r=0;r<d.rounds;r++){
     const y=TOP+ROW*(r+.5);
     font(15,600);text(r+1,FIRST/2,y,c('soft'));
-    font(18,500);d.ps.forEach((p,i)=>{const v=p.values[r];text(signed(v),mid(i),y,v<0?'#ff8a7d':v===0?c('soft'):c('cream'))});
+    font(18,500);d.ps.forEach((p,i)=>{const v=p.values[r];value(v,mid(i),y,18,500,v<0?'#ff8a7d':v===0?c('soft'):c('cream'))});
   }
-  const y=th-SUM/2+1;
+  const y=th-RANK-SUM/2+1,place=ranks(d.ps.map(p=>p.total));
   font(13,600);text('Total',FIRST/2,y,c('cream'));
-  font(21,800);d.ps.forEach((p,i)=>text(minus(p.total),mid(i),y,d.winners.includes(p)?c('gold'):c('cream')));
+  d.ps.forEach((p,i)=>{
+    const color=d.winners.includes(p)?c('gold'):c('cream');
+    if(p.total<0)value(p.total,mid(i),y,21,800,color);else{font(21,800);text(p.total,mid(i),y,color)}
+  });
+  font(13,600);text('Rank',FIRST/2,th-RANK/2,c('cream'));
+  font(16,700);d.ps.forEach((p,i)=>text(ROMAN[place[i]-1],mid(i),th-RANK/2,d.winners.includes(p)?c('gold'):c('cream')));
   x.restore();
   return cv;
 }
 function round(x,l,t,w,h,r){x.moveTo(l+r,t);x.arcTo(l+w,t,l+w,t+h,r);x.arcTo(l+w,t+h,l,t+h,r);x.arcTo(l,t+h,l,t,r);x.arcTo(l,t,l+w,t,r);x.closePath()}
-/* Opens the share sheet ("Save Image" puts it into Photos). Must run directly in the tap, so nothing here waits. */
-function exportImage(time){
-  const url=drawImage(sheet(),time).toDataURL('image/png'),bytes=atob(url.split(',')[1]),data=new Uint8Array(bytes.length);
-  for(let i=0;i<bytes.length;i++)data[i]=bytes.charCodeAt(i);
-  const t=new Date(time),two=n=>String(n).padStart(2,'0');
-  const name=`${game==='vengeance'?'Flip 7 Vengeance':'Flip 7'} ${t.getFullYear()}-${two(t.getMonth()+1)}-${two(t.getDate())} ${two(t.getHours())}.${two(t.getMinutes())}.png`;
-  const file=new File([data],name,{type:'image/png'});
-  const show=()=>{$('picture').querySelector('img').src=url;$('picture').hidden=false};
-  if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')show()});
-  else if(navigator.standalone===undefined){const a=document.createElement('a');a.href=url;a.download=name;a.click()} // computer
-  else show();
+const two=n=>String(n).padStart(2,'0');
+const isoDate=t=>{const d=new Date(t);return `${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}`};
+const stamp=t=>{const d=new Date(t);return `${isoDate(t)} ${two(d.getHours())}.${two(d.getMinutes())}`};
+const fileName=(name,t)=>`${name==='vengeance'?'Flip 7 Vengeance':'Flip 7'} ${stamp(t)}`;
+/* Opens the share sheet ("Save Image", "Save to Files", messages ...). Must run directly in the tap, so nothing before it may wait. */
+function shareFile(file,done=()=>{},failed=()=>download(file)){
+  if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).then(done).catch(e=>{if(e.name!=='AbortError')failed()});
+  else{failed();done()}
 }
-$('saveImage').addEventListener('click',()=>exportImage(Date.now()));
-$('archiveImage').addEventListener('click',()=>exportImage(viewing.time));
+function download(file){
+  const a=document.createElement('a'),url=URL.createObjectURL(file);
+  a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+const timeNow=()=>viewing?viewing.time:Date.now();
+$('saveImage').addEventListener('click',()=>{
+  const time=timeNow(),url=drawImage(sheet(),time).toDataURL('image/png'),bytes=atob(url.split(',')[1]),data=new Uint8Array(bytes.length);
+  for(let i=0;i<bytes.length;i++)data[i]=bytes.charCodeAt(i);
+  const file=new File([data],fileName(game,time)+'.png',{type:'image/png'});
+  shareFile(file,undefined,()=>{
+    if(navigator.standalone===undefined)return download(file); // computer
+    $('picture').querySelector('img').src=url;$('picture').hidden=false;
+  });
+});
 $('pictureClose').addEventListener('click',()=>{$('picture').hidden=true});
+
+/* ---------- CSV: semicolons and a UTF-8 mark, as Excel with German settings expects it ---------- */
+function makeCsv(d,time){
+  const cell=v=>{
+    if(typeof v==='number')return String(v);
+    if(/^[=+\-@\t]/.test(v))v="'"+v; // never let a name or title be read as a formula
+    return /[";\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
+  };
+  const rows=[['Title',d.title],['Game',d.game==='vengeance'?'Flip 7 With A Vengeance':'Flip 7'],['Brutal Mode',d.brutal?'Yes':'No'],
+    ['Date',isoDate(time)],['Time',timeOf(time)],[],
+    ['Round',...d.ps.map(p=>p.name)],...Array.from({length:d.rounds},(_,i)=>[i+1,...d.ps.map(p=>p.values[i])]),['Total',...d.ps.map(p=>p.total)],['Rank',...ranks(d.ps.map(p=>p.total))]];
+  return '\ufeff'+rows.map(r=>r.map(cell).join(';')).join('\r\n')+'\r\n';
+}
+$('saveCsv').addEventListener('click',()=>{
+  const time=timeNow();
+  shareFile(new File([makeCsv(sheet(),time)],fileName(game,time)+'.csv',{type:'text/csv'}));
+});
 
 /* ---------- Screens ---------- */
 let view='start',entry=null,optionsFrom=['start',null]; // entry: the scoreboard field being filled in, or null for the free calculator
 function go(to,name,field=null,follow=true){
   const from=view;
-  disarm();$('picture').hidden=true;
+  disarm();$('picture').hidden=$('dialog').hidden=true;
+  if(to!=='archive'){selecting=false;chosen.clear()}
+  if(to==='board'&&from!=='app')picked=null;
   if(to!=='board'&&!field)viewing=null;
   view=to;game=name&&GAMES[name]?name:null;entry=field;
   try{sessionStorage.setItem('flip7-view',(viewing?'archive':entry?'board':to==='options'?from:to)+'|'+(viewing?'':game||''))}catch(e){} // survives an automatic update, not a fresh start
@@ -633,12 +918,16 @@ function go(to,name,field=null,follow=true){
   if(to==='app'){
     const player=entry&&sheet().ps.find(p=>p.slot===entry.slot),old=player&&player.entries[entry.round];
     st=entry?{numbers:new Set(old?old.n:[]),mods:new Set(old?old.m:[]),undo:null}:states[game];
-    $('back').hidden=!!entry;
-    $('cancel').hidden=!entry;$('cancel').textContent=viewing?'Back':'Cancel';
-    $('save').hidden=!entry||!!viewing;$('clear').hidden=!!viewing;$('remove').hidden=!old||!!viewing;
-    $('app').classList.toggle('locked',!!viewing);
+    st.bust=!!old&&!old.n.length&&!old.m.length;
+    $('back').hidden=!!entry&&!viewing;
+    $('cancel').hidden=!entry||!!viewing;
+    $('save').hidden=$('next').hidden=!entry||!!viewing;$('clear').hidden=!!viewing;$('remove').hidden=!old||!!viewing;
+    $('app').classList.toggle('locked',!!viewing);$('app').classList.toggle('entry',!!entry);
     $('entryTag').hidden=!entry;
+    $('entryTag').classList.remove('new');
     if(entry)$('entryTag').textContent=player.name+' · Round '+(entry.round+1);
+    if(from==='app')replay($('entryTag'),'new');
+    $('score').classList.remove('bump'); // otherwise the animation would replay when the screen appears
     shown=null;build();draw();
   }
   fit();
@@ -654,17 +943,31 @@ $('modeBack').addEventListener('click',()=>go('start',null));
 function toBoard(){boardPos=entry.pos;go('board',game,null,entry.current)}
 $('cancel').addEventListener('click',toBoard);
 function finish(value){
-  const b=boards[game];b.entries[entry.slot][entry.round]=value;b.last=null;saveBoard();toBoard();
+  const b=boards[game];b.entries[entry.slot][entry.round]=value;b.last=null;picked=null;saveBoard();
 }
-$('save').addEventListener('click',()=>finish({n:GAMES[game].numbers.filter(n=>st.numbers.has(n)),m:[...st.mods]}));
-$('remove').addEventListener('click',()=>twoTaps($('remove'),()=>finish(null)));
+/* The next player without a value in this round, starting over after the last one */
+function nextPlayer(){
+  const{ps}=sheet(),at=ps.findIndex(p=>p.slot===entry.slot);
+  return [...ps.slice(at+1),...ps.slice(0,at)].find(p=>p.values[entry.round]===null)||null;
+}
+const isValid=()=>st.numbers.size+st.mods.size>0||st.bust;
+const cardsNow=()=>({n:GAMES[game].numbers.filter(n=>st.numbers.has(n)),m:[...st.mods]});
+/* With nothing selected, "Save" leaves the field empty, while ">" scores a bust */
+$('save').addEventListener('click',()=>{finish(isValid()?cardsNow():null);toBoard()});
+$('next').addEventListener('click',()=>{
+  const next=nextPlayer(),{round,pos,current}=entry;
+  finish(cardsNow());
+  if(next)go('app',game,{slot:next.slot,round,pos,current});else toBoard();
+});
+$('bust').addEventListener('click',()=>{if(!viewing){st.bust=!st.bust;st.undo=null;draw()}});
+$('remove').addEventListener('click',()=>twoTaps($('remove'),()=>{finish(null);toBoard()}));
 function drawSwitch(){$('brutal').setAttribute('aria-checked',brutal)}
 $('brutal').addEventListener('click',()=>{
   brutal=!brutal;drawSwitch();
   try{localStorage.setItem('vengeance-brutal',brutal?'1':'0')}catch(e){}
 });
 drawSwitch();
-$('back').addEventListener('click',()=>go('mode',game));
+$('back').addEventListener('click',()=>viewing?toBoard():go('mode',game));
 
 function replay(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
 
@@ -681,7 +984,7 @@ function draw(){
 
   const any=numbers.size+mods.size>0;
   let t='';
-  if(!any)t=viewing?'Bust':entry?'Tap the Cards or Save 0 for a Bust':'Tap the Cards You Have';
+  if(!any)t=viewing?'Bust':entry?'':'Tap the Cards You Have';
   else if(r.zero)t='The Zero: No Points Without Flip 7';
   else{
     if(numbers.size||mods.has('x2')||game==='vengeance')t=String(r.sum);
@@ -699,7 +1002,13 @@ function draw(){
   $('bonusText').textContent=full?'Flip 7! +15':'Flip 7 Bonus';
   document.querySelectorAll('.pips i').forEach((p,i)=>p.classList.toggle('on',i<numbers.size));
   $('clear').textContent=undo?(entry?'Undo':'Undo Clear'):'Clear All';
-  $('save').textContent=any?'Save':'Save 0';
+  if(entry&&!viewing){
+    const last=!nextPlayer();
+    $('next').innerHTML=icon(last&&isValid()?'check':'next',26);
+    $('next').setAttribute('aria-label',last?'Save and Close':'Save and Next Player');
+  }
+  $('bust').hidden=any||!entry||!!viewing;$('sum').hidden=!$('bust').hidden;
+  $('bust').setAttribute('aria-pressed',!!st.bust);
   $('clear').disabled=!any&&!undo;
   if(!entry)try{localStorage.setItem(g.key,JSON.stringify({numbers:list,mods:[...mods]}))}catch(e){}
 }
@@ -710,11 +1019,11 @@ document.querySelector('.cards').addEventListener('click',e=>{
   if(set.has(v))set.delete(v);
   else if(isNumber&&st.numbers.size===FLIP){replay($('bonus'),'shake');return} // the round ends at 7 number cards
   else set.add(v);
-  st.undo=null;draw();
+  st.undo=null;st.bust=false;draw();
 });
 $('clear').addEventListener('click',()=>{
   if(st.undo){[st.numbers,st.mods]=st.undo;st.undo=null}
-  else{st.undo=[st.numbers,st.mods];st.numbers=new Set();st.mods=new Set()}
+  else{st.bust=false;st.undo=[st.numbers,st.mods];st.numbers=new Set();st.mods=new Set()}
   draw();
 });
 
@@ -743,11 +1052,12 @@ for(const ms of [100,500,1500])setTimeout(fit,ms);
 
 /* ---------- Offline use and automatic updates ---------- */
 async function update(){
-  if(entry||view==='options')return; // never reload while something is being entered
+  const busy=()=>entry||view==='options'||view==='archive'||typing()||!$('dialog').hidden;
+  if(busy())return; // never reload while something is being entered or selected
   try{
     const res=await fetch('./?t='+Date.now(),{cache:'no-store'});if(!res.ok)return;
     const html=await res.text(),v=Number((html.match(/const VERSION=(\d+)/)||[])[1]);
-    if(entry||view==='options'||!(v>VERSION)||sessionStorage.getItem('flip7-tried')===String(v))return;
+    if(busy()||!(v>VERSION)||sessionStorage.getItem('flip7-tried')===String(v))return;
     sessionStorage.setItem('flip7-tried',v);
     if(navigator.serviceWorker&&navigator.serviceWorker.controller){
       const c=await caches.open(CACHE);
