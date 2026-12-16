@@ -30,7 +30,7 @@ main{position:absolute;inset:0;margin:auto;max-width:600px;max-height:1060px;dis
 #score.bump{animation:bump .18s ease-out}
 @keyframes bump{40%{transform:scale(1.07)}}
 #sum{margin-top:4px;min-height:26px;font-size:19px;line-height:26px;font-weight:600;color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
-#sum .m{color:var(--orange)}#sum .b{color:var(--gold)}
+#sum .m{color:var(--orange)}#sum .x{color:#ff6f63}#sum .b{color:var(--gold)}
 
 /* Cards */
 .cards{flex:0 1 auto;display:flex;flex-direction:column;gap:14px}
@@ -89,7 +89,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <button id="clear">Clear All</button>
 </main>
 <script>
-const VERSION=2; // raise this number with every upload
+const VERSION=3; // raise this number with every upload
 const KEY='flip7-calculator',CACHE='flip7-app';
 const $=id=>document.getElementById(id);
 
@@ -133,7 +133,7 @@ function draw(){
   if(!any)t='Tap the Cards You Have';
   else{
     if(numbers.size||r.double)t=String(r.sum);
-    if(r.double)t+=' <span class="m">× 2</span>';
+    if(r.double)t+=' <span class="x">× 2</span>';
     r.plus.sort((a,b)=>a-b).forEach(p=>t+=` <span class="m">${t?'+ ':'+'}${p}</span>`);
     if(r.bonus)t+=` <span class="b">+ ${r.bonus}</span>`;
   }
