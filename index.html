@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Score Test</title>
 <!-- viewport-fit=cover lets the page reach behind the clock and the home bar -->
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,14 +15,16 @@
 <link rel="manifest" href="manifest.json">
 <style>
 :root{--sea:#12395b;--deep:#0c2a45;--cream:#fff3d9;--sun:#ffc23d;--coral:#ff6b52;--mint:#54d6a9}
-*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:var(--sea);overflow:hidden;overscroll-behavior:none}
+/* pan-y: scrolling allowed, pinch and double-tap zoom not */
+*{box-sizing:border-box;margin:0;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+/* --h is the real screen height, set by script. iOS makes "fixed; bottom:0" end too early. */
+html,body{height:var(--h,100vh);background:var(--sea);overflow:hidden;overscroll-behavior:none}
 body{color:var(--cream);font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;
-  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:relative}
 /* Coloured bars on the outermost edges: both visible = the page owns the full screen */
-.edge{position:fixed;left:0;right:0;height:6px;z-index:2}
+.edge{position:absolute;left:0;right:0;height:6px;z-index:2}
 .edge.top{top:0;background:var(--sun)}.edge.bottom{bottom:0;background:var(--coral)}
-main{position:fixed;inset:0;display:flex;flex-direction:column;gap:14px;overflow-y:auto;
+main{position:absolute;inset:0;display:flex;flex-direction:column;gap:14px;overflow:hidden;
   padding:calc(env(safe-area-inset-top) + 20px) calc(env(safe-area-inset-right) + 16px)
           calc(env(safe-area-inset-bottom) + 18px) calc(env(safe-area-inset-left) + 16px)}
 .status h1{font-size:28px;line-height:1.1;font-weight:800}
@@ -33,7 +35,7 @@ main{position:fixed;inset:0;display:flex;flex-direction:column;gap:14px;overflow
   display:grid;grid-template-columns:72px 1fr 72px;align-items:center;text-align:center}
 .name{font-size:17px;font-weight:700}
 .score{font-size:64px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
-button{font:inherit;border:0;color:var(--deep);cursor:pointer;touch-action:manipulation}
+button{font:inherit;border:0;color:var(--deep);cursor:pointer}
 .step{height:100%;min-height:72px;border-radius:14px;font-size:38px;font-weight:700}
 .minus{background:#f3dfb6}.plus{background:var(--sun)}
 button:active{transform:scale(.94)}
@@ -41,7 +43,7 @@ button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 .reset{height:50px;flex:none;border-radius:14px;background:var(--deep);color:var(--cream);font-size:17px;font-weight:700}
 dl{display:grid;grid-template-columns:1fr auto;gap:5px 12px;font-size:15px;flex:none}
 dd{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
-@media (orientation:landscape) and (max-height:500px){.players{grid-auto-flow:column;grid-auto-columns:1fr}}
+@media (orientation:landscape) and (max-height:500px){main{overflow-y:auto}.players{grid-auto-flow:column;grid-auto-columns:1fr}}
 </style>
 </head>
 <body>
@@ -53,7 +55,7 @@ dd{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
   <dl>
     <dt>Page Size</dt><dd id="page"></dd>
     <dt>Screen Size</dt><dd id="screen"></dd>
-    <dt>Version</dt><dd>1</dd>
+    <dt>Version</dt><dd>2</dd>
   </dl>
 </main>
 <script>
@@ -77,7 +79,12 @@ $('players').addEventListener('click',e=>{
 });
 $('reset').addEventListener('click',()=>{scores=[0,0];draw()});
 
+// Safari's own pinch events, blocked as a second safeguard
+for(const t of ['gesturestart','gesturechange','gestureend'])
+  document.addEventListener(t,e=>e.preventDefault(),{passive:false});
+
 function check(){
+  document.documentElement.style.setProperty('--h',innerHeight+'px');
   const app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
   const s=$('status');s.className='status '+(app?'ok':'no');
   s.querySelector('h1').textContent=app?'Running as an App':'Running in the Browser';
