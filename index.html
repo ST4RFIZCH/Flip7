@@ -42,7 +42,8 @@ main{position:absolute;inset:0;margin:auto;max-width:600px;max-height:1060px;dis
 
 /* Scoreboard: scrolls in both directions, names, rounds and totals stay in view */
 .head{flex:none;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
-.head p{font-size:15px;line-height:1.3;font-weight:600;color:var(--soft)}
+.head>div{min-width:0}
+.head p{white-space:nowrap;font-size:15px;line-height:1.3;font-weight:600;color:var(--soft)}
 .head h1{font-size:26px;line-height:1.2;font-weight:800}
 .tag{padding:5px 11px;border-radius:12px;background:#f0443f;color:#fff6df;font-size:13px;line-height:1.2;font-weight:700;white-space:nowrap;margin-bottom:4px}
 .boardWrap{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
@@ -73,6 +74,36 @@ tr>*+*+*{border-left:1px solid var(--line)} /* between the players */
 .neg{color:#ff8a7d}.nil{color:var(--soft)}
 .empty{margin:auto;text-align:center;font-size:19px;line-height:1.4;font-weight:600;color:var(--soft)}
 .empty button{display:block;margin:18px auto 0;padding:0 24px;height:52px;border-radius:14px;background:var(--gold);color:var(--ink);font-size:17px;font-weight:700}
+
+/* Archive */
+#archive h1{font-size:26px;line-height:1.2;font-weight:800}
+.games{display:grid;grid-template-columns:auto 1fr auto 50px}
+.games>*{display:grid;grid-template-columns:subgrid;align-items:center;border-bottom:1px solid var(--line)}
+.games>*:last-child{border-bottom:0}
+.gamesHead{grid-column:1/-1;position:sticky;top:0;z-index:1;height:38px;background:var(--tile);font-size:14px;font-weight:700;color:var(--soft)}
+.gamesHead span{padding:0 12px}.gamesHead span+span{padding-left:0}
+.gameRow{grid-column:1/-1}
+.scroll .gameRow button{height:64px}
+.scroll .openGame{grid-column:1/4;display:grid;grid-template-columns:subgrid;align-items:center;text-align:left;font-size:16px;font-weight:700}
+.openGame>span{min-width:0;padding:0 12px 0 0;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.openGame>span:first-child{padding-left:12px}
+.openGame small{display:block;font-size:14px;font-weight:600;color:var(--soft);overflow:hidden;text-overflow:ellipsis}
+.openGame small.brutal{color:#ff8a7d}
+.openGame .won{color:var(--gold);max-width:104px}
+.scroll .binGame{display:grid;place-items:center;color:var(--soft)}
+.scroll .binGame:active{background:none}
+@media (max-width:389px){
+  .games{grid-template-columns:auto 1fr auto 42px}.scroll .openGame{font-size:14.5px}.openGame small{font-size:13px}
+  .openGame>span{padding-right:9px}.openGame .won{max-width:88px}
+}
+.locked .card{cursor:default}.locked .card:active{transform:none}.locked .card[aria-pressed=true]:active{transform:translateY(-2px)}
+#board.archived thead button{pointer-events:none}
+
+/* Only if the share sheet is not available: show the image to press and hold */
+#picture{position:absolute;inset:0;z-index:9;background:var(--bg);display:flex;flex-direction:column;align-items:center;gap:14px;padding:var(--top,16px) 14px calc(env(safe-area-inset-bottom) + 14px);font-weight:700}
+#picture div{flex:1;min-height:0;overflow:auto;width:100%;touch-action:pan-x pan-y}
+#picture img{display:block;width:100%;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;touch-action:pan-x pan-y}
+#picture button{height:50px;width:100%;border-radius:12px;background:var(--gold);color:var(--ink)}
 
 /* Options */
 #options{overflow-y:auto;scrollbar-width:none}
@@ -182,13 +213,14 @@ footer{flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8p
 footer button{white-space:nowrap;height:50px;border-radius:12px;font-size:16px;font-weight:700;color:var(--cream);box-shadow:inset 0 0 0 1.5px var(--line)}
 footer button:active{background:var(--tile)}
 footer button:disabled{opacity:.4;cursor:default}
-footer .armed,footer .armed:active{background:#f0443f;color:#fff;box-shadow:none}
+.armed,.armed:active,footer .armed:active{background:#f0443f!important;color:#fff!important;box-shadow:none}
 footer .primary{background:var(--gold);color:var(--ink);box-shadow:none}
 footer .primary:active{background:#ffe98f}
+footer .primary:disabled{opacity:1;background:var(--tile);color:var(--soft)}
 
 @media (orientation:landscape) and (max-height:520px){
   main{max-width:none}.start{max-width:none}
-  #board,#options{gap:10px}.head{align-items:center}.head p{display:none}
+  #board,#options{gap:10px}.head{align-items:center}.head p{display:none}.archived .head p{display:block}
   #app{display:grid;grid-template-columns:1fr 1.7fr;grid-template-rows:1fr auto;gap:10px 20px;padding-top:12px}
   .cards{grid-column:2;grid-row:1/3;gap:10px;justify-content:center}
   .numbers{grid-auto-rows:calc(var(--h)*0.19)}.mods{grid-template-columns:repeat(6,1fr);grid-auto-rows:calc(var(--h)*0.17)}
@@ -204,7 +236,7 @@ footer .primary:active{background:#ffe98f}
 <body>
 <div id="inset" style="position:absolute;visibility:hidden;height:env(safe-area-inset-top)"></div>
 <main id="start" class="start">
-  <h1>Choose Your Version</h1>
+  <h1>Choose Your Game</h1>
   <button class="game" data-game="flip7" style="--b:#ffab2e;--g:#1d1b47">
     <span class="fan" aria-hidden="true"><i style="--k:#f0443f"></i><i style="--k:#ffd84a"></i><i style="--k:#fdf3d3;--n:#f0443f">7</i></span>
     <span><strong>Flip 7</strong><em>The Original</em></span></button>
@@ -214,7 +246,7 @@ footer .primary:active{background:#ffe98f}
       <span><em class="above">With A</em><strong>Vengeance</strong></span></button>
     <button class="switch" id="brutal" role="switch" aria-checked="false"><span>Brutal Mode</span><i></i></button>
   </div>
-  <button id="openOptions" class="pill"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="1" stroke-linejoin="round" d="M9.75 4.74L10.00 1.59L14.00 1.59L14.25 4.74L15.55 5.28L17.94 3.22L20.78 6.06L18.72 8.45L19.26 9.75L22.41 10.00L22.41 14.00L19.26 14.25L18.72 15.55L20.78 17.94L17.94 20.78L15.55 18.72L14.25 19.26L14.00 22.41L10.00 22.41L9.75 19.26L8.45 18.72L6.06 20.78L3.22 17.94L5.28 15.55L4.74 14.25L1.59 14.00L1.59 10.00L4.74 9.75L5.28 8.45L3.22 6.06L6.06 3.22L8.45 5.28ZM12 8.3a3.7 3.7 0 1 0 0 7.4a3.7 3.7 0 1 0 0-7.4Z"/></svg>Options</button>
+  <button id="openArchive" class="pill"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9.5A1.5 1.5 0 0 0 6.500 20h11a1.500 1.500 0 0 0 1.500-1.500V9M10 13h4"/></svg>Archive</button>
 </main>
 
 <main id="mode" class="start" hidden>
@@ -226,7 +258,7 @@ footer .primary:active{background:#ffe98f}
   <button class="game" data-mode="board" style="--b:#ffd84a;--g:#1d1b47">
     <svg class="pic" viewBox="0 0 96 112" aria-hidden="true"><rect x="10" y="6" width="76" height="100" rx="13" fill="#fdf3d3"/><path d="M10 34V19A13 13 0 0 1 23 6H73A13 13 0 0 1 86 19V34Z" fill="#8f45d6"/><path d="M10 34H86M10 58H86M10 82H86M35 6V106M61 6V106" stroke="#1d1b47" stroke-width="3"/><rect x="10" y="6" width="76" height="100" rx="13" fill="none" stroke="#1d1b47" stroke-width="4"/></svg>
     <span><strong>Scoreboard</strong><em id="modePlayers"></em></span></button>
-  <div class="pills"><button class="pill" id="modeBack">Change Version</button><button class="pill round" id="modeOptions" aria-label="Options"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="1" stroke-linejoin="round" d="M9.75 4.74L10.00 1.59L14.00 1.59L14.25 4.74L15.55 5.28L17.94 3.22L20.78 6.06L18.72 8.45L19.26 9.75L22.41 10.00L22.41 14.00L19.26 14.25L18.72 15.55L20.78 17.94L17.94 20.78L15.55 18.72L14.25 19.26L14.00 22.41L10.00 22.41L9.75 19.26L8.45 18.72L6.06 20.78L3.22 17.94L5.28 15.55L4.74 14.25L1.59 14.00L1.59 10.00L4.74 9.75L5.28 8.45L3.22 6.06L6.06 3.22L8.45 5.28ZM12 8.3a3.7 3.7 0 1 0 0 7.4a3.7 3.7 0 1 0 0-7.4Z"/></svg></button></div>
+  <div class="pills"><button class="pill" id="modeBack">Menu</button><button class="pill round" id="modeOptions" aria-label="Options"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="1" stroke-linejoin="round" d="M9.75 4.74L10.00 1.59L14.00 1.59L14.25 4.74L15.55 5.28L17.94 3.22L20.78 6.06L18.72 8.45L19.26 9.75L22.41 10.00L22.41 14.00L19.26 14.25L18.72 15.55L20.78 17.94L17.94 20.78L15.55 18.72L14.25 19.26L14.00 22.41L10.00 22.41L9.75 19.26L8.45 18.72L6.06 20.78L3.22 17.94L5.28 15.55L4.74 14.25L1.59 14.00L1.59 10.00L4.74 9.75L5.28 8.45L3.22 6.06L6.06 3.22L8.45 5.28ZM12 8.3a3.7 3.7 0 1 0 0 7.4a3.7 3.7 0 1 0 0-7.4Z"/></svg></button></div>
 </main>
 
 <main id="options" hidden>
@@ -241,8 +273,18 @@ footer .primary:active{background:#ffe98f}
 <main id="board" hidden>
   <div class="head"><div><p id="boardGame"></p><h1 id="boardTitle"></h1></div><span class="tag" id="boardBrutal">Brutal Mode</span></div>
   <div class="boardWrap" id="boardWrap"></div>
-  <footer><button id="boardMenu">Back</button><button id="newGame">New Game</button></footer>
+  <footer id="finishRow"><button class="primary" id="saveImage">Save Image</button><button class="primary" id="toArchive"></button></footer>
+  <footer><button id="boardMenu">Back</button><button id="newGame">New Game</button>
+    <button id="deleteGame">Delete</button><button class="primary" id="archiveImage">Save Image</button></footer>
 </main>
+
+<main id="archive" hidden>
+  <h1>Archive</h1>
+  <div class="boardWrap" id="archiveWrap"></div>
+  <footer><button id="archiveBack">Back</button><button id="deleteAll">Delete All</button></footer>
+</main>
+
+<div id="picture" hidden><p>Press and Hold the Image to Save It</p><div><img alt="Scoreboard"></div><button id="pictureClose">Close</button></div>
 
 <main id="app" hidden>
   <section class="result" aria-live="polite"><div id="entryTag" hidden></div><div id="brutalTag" hidden>Brutal Mode</div><div id="score">0</div><div id="sum"></div></section>
@@ -256,7 +298,7 @@ footer .primary:active{background:#ffe98f}
     <button id="clear">Clear All</button><button class="primary" id="save">Save</button></footer>
 </main>
 <script>
-const VERSION=15; // raise this number with every upload
+const VERSION=17; // raise this number with every upload
 const CACHE='flip7-app';
 const $=id=>document.getElementById(id);
 
@@ -370,38 +412,77 @@ const boards={};
 for(const name of Object.keys(GAMES)){
   const b=load('flip7-board-'+name,{}),ok=e=>e&&Array.isArray(e)?e:[];
   const tidy=t=>t?Array.from({length:SLOTS},(_,i)=>ok(t[i])):null;
-  boards[name]={entries:tidy(b.entries||[]),last:tidy(b.last)};
+  // archivedId: the archive entry this game was saved as; last, lastId: the previous game, for "Undo"
+  boards[name]={entries:tidy(b.entries||[]),last:tidy(b.last),archivedId:b.archivedId||null,lastId:b.lastId||null};
 }
 const saveBoard=()=>store('flip7-board-'+game,boards[game]);
-const valueOfEntry=e=>calculate(game,e.n,e.m,brutal).total;
 const signed=v=>v>0?'+'+v:v<0?'−'+-v:'–';
-/* All planned rounds, and never fewer than already played */
-const rowCount=()=>Math.max(options.rounds,...activePlayers().map(p=>boards[game].entries[p.slot].reduce((a,e,i)=>e?i+1:a,0)));
-const nextRound=slot=>{const e=boards[game].entries[slot],n=rowCount();for(let i=0;i<n;i++)if(!e[i])return i;return -1};
+const minus=v=>String(v).replace('-','−');
+
+/* ---------- Archive: finished games, read only ----------
+   {id, time, game, brutal, rounds, players:[{name,short}], entries:[one list per player]} */
+let archive=load('flip7-archive',[]);
+archive=(Array.isArray(archive)?archive:[]).filter(a=>a&&GAMES[a.game]&&Array.isArray(a.players)&&Array.isArray(a.entries));
+function storeArchive(){try{localStorage.setItem('flip7-archive',JSON.stringify(archive));return true}catch(e){return false}}
+let viewing=null; // the archived game on screen, or null for the running game
+const brutalNow=()=>viewing?viewing.brutal:brutal&&game==='vengeance';
+const gameTitle=name=>name==='vengeance'?'With A Vengeance':'Flip 7';
+const dateOf=t=>new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric'}).format(t);
+const timeOf=t=>new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit'}).format(t);
+
+/* Everything a scoreboard shows, for the running game as well as for an archived one */
+function sheet(a=viewing){
+  const ps=a?a.players.map((p,i)=>({...p,slot:i,entries:a.entries[i]||[]}))
+    :activePlayers().map(p=>({...p,entries:boards[game].entries[p.slot]}));
+  const name=a?a.game:game,hard=a?a.brutal:brutalNow();
+  // all planned rounds, and never fewer than already played
+  const rounds=a?a.rounds:Math.max(options.rounds,...ps.map(p=>p.entries.reduce((x,e,i)=>e?i+1:x,0)));
+  for(const p of ps){
+    p.values=Array.from({length:rounds},(_,i)=>p.entries[i]?calculate(name,p.entries[i].n,p.entries[i].m,hard).total:null);
+    p.next=p.values.indexOf(null);
+    p.total=p.values.reduce((x,v)=>x+(v||0),0);
+  }
+  const open=ps.map(p=>p.next).filter(i=>i>=0),now=open.length?Math.min(...open):-1;
+  const best=Math.max(...ps.map(p=>p.total)),winners=ps.length&&now<0?ps.filter(p=>p.total===best):[];
+  const result=!winners.length?'':winners.length>1?'Tie: '+winners.map(p=>p.short).join(' & '):winners[0].name+' Wins!';
+  return{ps,rounds,now,winners,result,game:name,brutal:hard};
+}
+/* The finished game in the form it is archived */
+const record=d=>({game:d.game,brutal:d.brutal,rounds:d.rounds,players:d.ps.map(p=>({name:p.name,short:p.short})),entries:d.ps.map(p=>p.entries.slice(0,d.rounds))});
+const isArchived=d=>{
+  const a=archive.find(a=>a.id===boards[game].archivedId);if(!a)return false;
+  const{id,time,...rest}=a;return JSON.stringify(rest)===JSON.stringify(record(d));
+};
 
 let boardPos=null; // where the board was scrolled to when a field was opened
 function drawBoard(follow=true){
-  const ps=activePlayers(),b=boards[game],wrap=$('boardWrap');
-  $('boardGame').textContent=game==='vengeance'?'With A Vengeance':'Flip 7';
-  $('boardBrutal').hidden=!(brutal&&game==='vengeance');
-  const started=b.entries.some(e=>e.some(Boolean));
-  $('newGame').textContent=!started&&b.last?'Undo':'New Game';
-  $('newGame').disabled=!started&&!b.last;
+  const d=sheet(),{ps,rounds:n,now,winners}=d,wrap=$('boardWrap'),b=viewing?null:boards[game];
+  $('board').classList.toggle('archived',!!viewing);
+  $('boardGame').textContent=gameTitle(game)+(viewing?` · ${dateOf(viewing.time)}, ${timeOf(viewing.time)}`:'');
+  $('boardBrutal').hidden=!d.brutal;
+  $('finishRow').hidden=!!viewing||!winners.length;
+  for(const id of ['deleteGame','archiveImage'])$(id).hidden=!viewing;
+  $('newGame').hidden=!!viewing;
+  if(b){
+    const started=b.entries.some(e=>e.some(Boolean));
+    $('newGame').textContent=!started&&b.last?'Undo':'New Game';
+    $('newGame').disabled=!started&&!b.last;
+    const saved=winners.length&&isArchived(d);
+    $('toArchive').textContent=saved?'Saved in Archive':'Save to Archive';
+    $('toArchive').disabled=!!saved;
+  }
   if(!ps.length){
     $('boardTitle').textContent='Scoreboard';
     wrap.innerHTML='<div class="empty">No Players Yet<button id="addPlayers">Add Players</button></div>';
     $('addPlayers').addEventListener('click',()=>go('options',game));
     return;
   }
-  const n=rowCount(),open=ps.map(p=>nextRound(p.slot)).filter(i=>i>=0),now=open.length?Math.min(...open):-1;
-  const totals=ps.map(p=>b.entries[p.slot].reduce((a,e)=>a+(e?valueOfEntry(e):0),0)),best=Math.max(...totals);
-  const winners=now<0?ps.filter((p,i)=>totals[i]===best):[];
-  $('boardTitle').textContent=now>=0?`Round ${now+1} of ${n}`:winners.length>1?'Tie: '+winners.map(p=>p.short).join(' & '):winners[0].name+' Wins!';
-  let h='<div class="scroll"><table><thead><tr><th class="corner"></th>'+ps.map(p=>`<th><button data-slot="${p.slot}" aria-label="Add Score for ${clean(p.name)}">${clean(p.short)}</button></th>`).join('')+'</tr></thead><tbody>';
+  $('boardTitle').textContent=now>=0?`Round ${now+1} of ${n}`:d.result;
+  let h='<div class="scroll"><table><thead><tr><th class="corner"></th>'+ps.map(p=>`<th><button data-slot="${p.slot}" aria-label="${viewing?'':'Add Score for '}${clean(p.name)}">${clean(p.short)}</button></th>`).join('')+'</tr></thead><tbody>';
   for(let i=0;i<n;i++)h+=`<tr${i===now?' class="now"':''}><th>${i+1}</th>`+ps.map(p=>{
-    const e=b.entries[p.slot][i],v=e?valueOfEntry(e):null;
+    const v=p.values[i];
     return `<td><button data-slot="${p.slot}" data-round="${i}" aria-label="${clean(p.name)}, Round ${i+1}, ${v===null?'Empty':v}"${v<0?' class="neg"':v===0?' class="nil"':''}>${v===null?'':signed(v)}</button></td>`}).join('')+'</tr>';
-  h+='</tbody><tfoot><tr><th>Total</th>'+ps.map((p,i)=>`<td${winners.includes(p)?' class="win"':''}>${totals[i]<0?'−'+-totals[i]:totals[i]}</td>`).join('')+'</tr></tfoot></table></div>';
+  h+='</tbody><tfoot><tr><th>Total</th>'+ps.map(p=>`<td${winners.includes(p)?' class="win"':''}>${minus(p.total)}</td>`).join('')+'</tr></tfoot></table></div>';
   wrap.innerHTML=h;
   const sc=wrap.querySelector('.scroll');
   // If not all players fit, cut off the last visible column, as a hint that there is more to the right
@@ -414,55 +495,158 @@ function drawBoard(follow=true){
     if(top<sc.scrollTop)sc.scrollTop=top;else if(bottom>sc.scrollTop+sc.clientHeight)sc.scrollTop=bottom-sc.clientHeight}
 }
 $('boardWrap').addEventListener('click',e=>{
-  const b=e.target.closest('button[data-slot]');if(!b)return;
-  const slot=+b.dataset.slot,round=b.dataset.round===undefined?nextRound(slot):+b.dataset.round;
-  if(round<0)return;
+  const b=e.target.closest('button[data-slot]');if(!b||(viewing&&b.dataset.round===undefined))return;
+  const slot=+b.dataset.slot,round=b.dataset.round===undefined?sheet().ps.find(p=>p.slot===slot).next:+b.dataset.round;
+  if(round<0)return; // a tapped name adds the player's next open round
   const sc=$('boardWrap').querySelector('.scroll'),now=sc.querySelector('.now');
   const pos=[sc.scrollLeft,sc.scrollTop];
-  go('app',game,{slot,round,pos,current:!!now&&round>=now.rowIndex-1}); // a tapped name adds the player's next open round
+  go('app',game,{slot,round,pos,current:!!now&&round>=now.rowIndex-1});
 });
 $('newGame').addEventListener('click',()=>{
   const b=boards[game];
-  if(b.entries.some(e=>e.some(Boolean))){b.last=b.entries;b.entries=Array.from({length:SLOTS},()=>[])}
-  else if(b.last){b.entries=b.last;b.last=null}
+  if(b.entries.some(e=>e.some(Boolean))){b.last=b.entries;b.lastId=b.archivedId;b.entries=Array.from({length:SLOTS},()=>[]);b.archivedId=null}
+  else if(b.last){b.entries=b.last;b.archivedId=b.lastId;b.last=b.lastId=null}
   saveBoard();drawBoard();
 });
+$('toArchive').addEventListener('click',()=>{
+  const d=sheet(),b=boards[game],before=archive,time=Date.now();
+  if(!d.winners.length)return;
+  // saving a corrected game again replaces its earlier copy
+  archive=[{id:time,time,...record(d)},...archive.filter(a=>a.id!==b.archivedId)];
+  if(!storeArchive()){archive=before;$('toArchive').textContent='Storage Full';return}
+  b.archivedId=time;saveBoard();drawBoard();
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+});
+
+/* ---------- List of archived games ---------- */
+const BIN='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.500h6V7M6.500 7l.8 12.500h9.400L17.500 7M10 11v5M14 11v5"/></svg>';
+let archivePos=0;
+function drawArchive(){
+  $('deleteAll').disabled=!archive.length;
+  if(!archive.length){$('archiveWrap').innerHTML='<div class="empty">No Saved Games Yet</div>';return}
+  $('archiveWrap').innerHTML='<div class="scroll"><div class="games"><div class="gamesHead"><span>Date</span><span>Game</span><span>Winner</span></div>'+archive.map(a=>{
+    const d=sheet(a),tie=d.winners.length>1;
+    return `<div class="gameRow"><button class="openGame" data-id="${a.id}"><span>${dateOf(a.time)}<small>${timeOf(a.time)}</small></span>`
+      +`<span>${a.game==='vengeance'?'Vengeance':'Flip 7'}${a.brutal?'<small class="brutal">Brutal Mode</small>':''}</span>`
+      +`<span class="won">${tie?'Tie':clean(d.winners[0].name)}<small>${tie?clean(d.winners.map(p=>p.short).join(' & ')):minus(d.winners[0].total)+' Points'}</small></span></button>`
+      +`<button class="binGame" data-id="${a.id}" aria-label="Delete Game of ${dateOf(a.time)}, ${timeOf(a.time)}">${BIN}</button></div>`}).join('')+'</div></div>';
+  $('archiveWrap').querySelector('.scroll').scrollTop=archivePos;
+}
+function removeGames(keep){archive=archive.filter(keep);storeArchive()}
+const keepPos=()=>{const sc=$('archiveWrap').querySelector('.scroll');archivePos=sc?sc.scrollTop:0};
+$('archiveWrap').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const id=+b.dataset.id;keepPos();
+  if(b.classList.contains('binGame'))twoTaps(b,()=>{removeGames(a=>a.id!==id);drawArchive()});
+  else{viewing=archive.find(a=>a.id===id);go('board',viewing.game)}
+});
+$('deleteAll').addEventListener('click',()=>twoTaps($('deleteAll'),()=>{removeGames(()=>false);archivePos=0;drawArchive()}));
+$('deleteGame').addEventListener('click',()=>twoTaps($('deleteGame'),()=>{const id=viewing.id;removeGames(a=>a.id!==id);go('archive',null)}));
+$('archiveBack').addEventListener('click',()=>go('start',null));
+$('openArchive').addEventListener('click',()=>{archivePos=0;go('archive',null)});
+
+/* Deleting needs two taps: the first turns the button red, a tap anywhere else turns it back */
+let armed=null,armedAt=0;
+function disarm(){if(armed)armed.classList.remove('armed');armed=null}
+function twoTaps(b,action){
+  if(armed!==b){disarm();armed=b;armedAt=Date.now();b.classList.add('armed')}
+  else if(Date.now()-armedAt>350){disarm();action()} // an accidental double tap does not count
+}
+document.addEventListener('pointerdown',e=>{if(armed&&!armed.contains(e.target))disarm()},true);
+
+/* ---------- Image of the whole scoreboard ---------- */
+function drawImage(d,time){
+  const css=getComputedStyle(document.documentElement),c=n=>css.getPropertyValue('--'+n).trim();
+  const M=22,HEAD=100,FIRST=52,ROW=40,TOP=46,SUM=52,col=Math.max(64,(400-FIRST)/d.ps.length);
+  const tw=FIRST+col*d.ps.length,th=TOP+ROW*d.rounds+SUM,w=tw+2*M,h=HEAD+th+M;
+  // as sharp as possible within the size that iPhones can handle
+  const scale=Math.min(3,Math.sqrt(16e6/(w*h)),8000/h);
+  const cv=document.createElement('canvas');cv.width=Math.floor(w*scale);cv.height=Math.floor(h*scale);
+  const x=cv.getContext('2d');x.scale(scale,scale);
+  const font=(size,weight)=>x.font=`${weight} ${size}px ui-rounded,"SF Pro Rounded",system-ui,sans-serif`;
+  const text=(t,px,py,color,align='center',max)=>{x.fillStyle=color;x.textAlign=align;x.fillText(t,px,py,max)};
+  x.textBaseline='middle';x.fillStyle=c('bg');x.fillRect(0,0,w,h);
+  font(15,600);text(gameTitle(d.game),M,30,c('soft'),'left');
+  text(`${dateOf(time)}, ${timeOf(time)}`,w-M,30,c('soft'),'right');
+  let room=tw;
+  if(d.brutal){
+    font(13,700);const bw=x.measureText('Brutal Mode').width+22;room-=bw+12;
+    x.fillStyle='#f0443f';x.beginPath();round(x,w-M-bw,50,bw,28,14);x.fill();text('Brutal Mode',w-M-bw/2,64.500,'#fff6df');
+  }
+  font(26,800);text(d.result,M,64,c('cream'),'left',room);
+  x.save();x.translate(M,HEAD);x.beginPath();round(x,0,0,tw,th,16);x.clip();
+  x.fillStyle=c('tile');x.fillRect(0,0,tw,th);
+  const line=(px,py,lw,lh,color)=>{x.fillStyle=color;x.fillRect(px,py,lw,lh)},mid=i=>FIRST+col*(i+.5);
+  for(let i=1;i<d.rounds;i++)line(0,TOP+ROW*i-.5,tw,1,c('line'));
+  d.ps.forEach((p,i)=>line(FIRST+col*i-.5,0,1,th,c('line')));
+  line(0,TOP-2,tw,2,c('line'));line(0,th-SUM,tw,2,c('soft'));
+  font(16,800);d.ps.forEach((p,i)=>text(p.short,mid(i),TOP/2,c('cream'),'center',col-6));
+  for(let r=0;r<d.rounds;r++){
+    const y=TOP+ROW*(r+.5);
+    font(15,600);text(r+1,FIRST/2,y,c('soft'));
+    font(18,500);d.ps.forEach((p,i)=>{const v=p.values[r];text(signed(v),mid(i),y,v<0?'#ff8a7d':v===0?c('soft'):c('cream'))});
+  }
+  const y=th-SUM/2+1;
+  font(13,600);text('Total',FIRST/2,y,c('cream'));
+  font(21,800);d.ps.forEach((p,i)=>text(minus(p.total),mid(i),y,d.winners.includes(p)?c('gold'):c('cream')));
+  x.restore();
+  return cv;
+}
+function round(x,l,t,w,h,r){x.moveTo(l+r,t);x.arcTo(l+w,t,l+w,t+h,r);x.arcTo(l+w,t+h,l,t+h,r);x.arcTo(l,t+h,l,t,r);x.arcTo(l,t,l+w,t,r);x.closePath()}
+/* Opens the share sheet ("Save Image" puts it into Photos). Must run directly in the tap, so nothing here waits. */
+function exportImage(time){
+  const url=drawImage(sheet(),time).toDataURL('image/png'),bytes=atob(url.split(',')[1]),data=new Uint8Array(bytes.length);
+  for(let i=0;i<bytes.length;i++)data[i]=bytes.charCodeAt(i);
+  const t=new Date(time),two=n=>String(n).padStart(2,'0');
+  const name=`${game==='vengeance'?'Flip 7 Vengeance':'Flip 7'} ${t.getFullYear()}-${two(t.getMonth()+1)}-${two(t.getDate())} ${two(t.getHours())}.${two(t.getMinutes())}.png`;
+  const file=new File([data],name,{type:'image/png'});
+  const show=()=>{$('picture').querySelector('img').src=url;$('picture').hidden=false};
+  if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')show()});
+  else if(navigator.standalone===undefined){const a=document.createElement('a');a.href=url;a.download=name;a.click()} // computer
+  else show();
+}
+$('saveImage').addEventListener('click',()=>exportImage(Date.now()));
+$('archiveImage').addEventListener('click',()=>exportImage(viewing.time));
+$('pictureClose').addEventListener('click',()=>{$('picture').hidden=true});
 
 /* ---------- Screens ---------- */
 let view='start',entry=null,optionsFrom=['start',null]; // entry: the scoreboard field being filled in, or null for the free calculator
 function go(to,name,field=null,follow=true){
   const from=view;
+  disarm();$('picture').hidden=true;
+  if(to!=='board'&&!field)viewing=null;
   view=to;game=name&&GAMES[name]?name:null;entry=field;
-  try{sessionStorage.setItem('flip7-view',(entry?'board':to==='options'?from:to)+'|'+(game||''))}catch(e){} // survives an automatic update, not a fresh start
+  try{sessionStorage.setItem('flip7-view',(viewing?'archive':entry?'board':to==='options'?from:to)+'|'+(viewing?'':game||''))}catch(e){} // survives an automatic update, not a fresh start
   const dark=game==='vengeance';
   document.documentElement.classList.toggle('vengeance',dark);
   document.querySelector('meta[name=theme-color]').content=dark?'#0c2743':'#232152';
-  for(const id of ['start','mode','options','board','app'])$(id).hidden=id!==to;
+  for(const id of ['start','mode','options','board','app','archive'])$(id).hidden=id!==to;
   if(to==='mode'){
     const n=activePlayers().length,x=(k,w)=>k+' '+w+(k===1?'':'s');
-    $('modeGame').textContent=game==='vengeance'?'With A Vengeance':'Flip 7';
+    $('modeGame').textContent=gameTitle(game);
     $('modeBrutal').hidden=!(brutal&&game==='vengeance');
     $('modePlayers').textContent=n?x(n,'Player')+', '+x(options.rounds,'Round'):'No Players Yet';
   }
   if(to==='options'){optionsFrom=[from,game];$('options').scrollTop=0}
   if(to==='board')drawBoard(follow);
+  if(to==='archive')drawArchive();
   if(to==='app'){
-    const old=entry&&boards[game].entries[entry.slot][entry.round];
+    const player=entry&&sheet().ps.find(p=>p.slot===entry.slot),old=player&&player.entries[entry.round];
     st=entry?{numbers:new Set(old?old.n:[]),mods:new Set(old?old.m:[]),undo:null}:states[game];
     $('back').hidden=!!entry;
-    for(const id of ['cancel','save'])$(id).hidden=!entry;
-    $('remove').hidden=!old;arm(false);
+    $('cancel').hidden=!entry;$('cancel').textContent=viewing?'Back':'Cancel';
+    $('save').hidden=!entry||!!viewing;$('clear').hidden=!!viewing;$('remove').hidden=!old||!!viewing;
+    $('app').classList.toggle('locked',!!viewing);
     $('entryTag').hidden=!entry;
-    if(entry)$('entryTag').textContent=activePlayers().find(p=>p.slot===entry.slot).name+' · Round '+(entry.round+1);
+    if(entry)$('entryTag').textContent=player.name+' · Round '+(entry.round+1);
     shown=null;build();draw();
   }
   fit();
   if(!field)update();
 }
 $('start').addEventListener('click',e=>{const b=e.target.closest('.game');if(b)go('mode',b.dataset.game)});
-$('openOptions').addEventListener('click',()=>go('options',null));
 $('done').addEventListener('click',()=>go(...optionsFrom));
-$('boardMenu').addEventListener('click',()=>go('mode',game));
+$('boardMenu').addEventListener('click',()=>viewing?go('archive',null):go('mode',game));
 $('mode').addEventListener('click',e=>{const b=e.target.closest('.game');if(b)go(b.dataset.mode,game)});
 $('modeOptions').addEventListener('click',()=>go('options',game));
 $('modeBack').addEventListener('click',()=>go('start',null));
@@ -473,18 +657,7 @@ function finish(value){
   const b=boards[game];b.entries[entry.slot][entry.round]=value;b.last=null;saveBoard();toBoard();
 }
 $('save').addEventListener('click',()=>finish({n:GAMES[game].numbers.filter(n=>st.numbers.has(n)),m:[...st.mods]}));
-/* Delete needs two taps: the first turns the button red, a tap anywhere else turns it back */
-let armedAt=0;
-function arm(on){
-  armedAt=on?Date.now():0;
-  $('remove').classList.toggle('armed',on);
-  $('remove').setAttribute('aria-label',on?'Tap Again to Delete':'Delete');
-}
-$('remove').addEventListener('click',()=>{
-  if(!armedAt)arm(true);
-  else if(Date.now()-armedAt>350)finish(null); // an accidental double tap does not count
-});
-document.addEventListener('pointerdown',e=>{if(armedAt&&!e.target.closest('#remove'))arm(false)},true);
+$('remove').addEventListener('click',()=>twoTaps($('remove'),()=>finish(null)));
 function drawSwitch(){$('brutal').setAttribute('aria-checked',brutal)}
 $('brutal').addEventListener('click',()=>{
   brutal=!brutal;drawSwitch();
@@ -498,17 +671,17 @@ function replay(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classLis
 let shown=null;
 function draw(){
   const{numbers,mods,undo}=st,g=GAMES[game];
-  const list=g.numbers.filter(n=>numbers.has(n)),r=calculate(game,list,[...mods],brutal);
+  const list=g.numbers.filter(n=>numbers.has(n)),r=calculate(game,list,[...mods],brutalNow());
   document.querySelectorAll('.card').forEach(b=>
     b.setAttribute('aria-pressed',b.dataset.n!==undefined?numbers.has(b.dataset.n):mods.has(b.dataset.m)));
   $('score').textContent=String(r.total).replace('-','−');
-  $('brutalTag').hidden=!(brutal&&game==='vengeance');
+  $('brutalTag').hidden=!brutalNow();
   if(shown!==null&&shown!==r.total)replay($('score'),'bump');
   shown=r.total;
 
   const any=numbers.size+mods.size>0;
   let t='';
-  if(!any)t=entry?'Tap the Cards or Save 0 for a Bust':'Tap the Cards You Have';
+  if(!any)t=viewing?'Bust':entry?'Tap the Cards or Save 0 for a Bust':'Tap the Cards You Have';
   else if(r.zero)t='The Zero: No Points Without Flip 7';
   else{
     if(numbers.size||mods.has('x2')||game==='vengeance')t=String(r.sum);
@@ -532,7 +705,7 @@ function draw(){
 }
 
 document.querySelector('.cards').addEventListener('click',e=>{
-  const b=e.target.closest('.card');if(!b)return;
+  const b=e.target.closest('.card');if(!b||viewing)return; // archived games are read only
   const isNumber=b.dataset.n!==undefined,set=isNumber?st.numbers:st.mods,v=isNumber?b.dataset.n:b.dataset.m;
   if(set.has(v))set.delete(v);
   else if(isNumber&&st.numbers.size===FLIP){replay($('bonus'),'shake');return} // the round ends at 7 number cards
@@ -588,7 +761,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()})
 
 let last=[];try{last=(sessionStorage.getItem('flip7-view')||'').split('|')}catch(e){}
 fit();
-if(GAMES[last[1]]&&['mode','board','app'].includes(last[0]))go(...last);else go('start',null);
+if(last[0]==='archive')go('archive',null);
+else if(GAMES[last[1]]&&['mode','board','app'].includes(last[0]))go(...last);else go('start',null);
 </script>
 </body>
 </html>
