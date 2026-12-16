@@ -182,6 +182,7 @@ footer{flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8p
 footer button{white-space:nowrap;height:50px;border-radius:12px;font-size:16px;font-weight:700;color:var(--cream);box-shadow:inset 0 0 0 1.5px var(--line)}
 footer button:active{background:var(--tile)}
 footer button:disabled{opacity:.4;cursor:default}
+footer .armed,footer .armed:active{background:#f0443f;color:#fff;box-shadow:none}
 footer .primary{background:var(--gold);color:var(--ink);box-shadow:none}
 footer .primary:active{background:#ffe98f}
 
@@ -255,7 +256,7 @@ footer .primary:active{background:#ffe98f}
     <button id="clear">Clear All</button><button class="primary" id="save">Save</button></footer>
 </main>
 <script>
-const VERSION=14; // raise this number with every upload
+const VERSION=15; // raise this number with every upload
 const CACHE='flip7-app';
 const $=id=>document.getElementById(id);
 
@@ -450,7 +451,7 @@ function go(to,name,field=null,follow=true){
     st=entry?{numbers:new Set(old?old.n:[]),mods:new Set(old?old.m:[]),undo:null}:states[game];
     $('back').hidden=!!entry;
     for(const id of ['cancel','save'])$(id).hidden=!entry;
-    $('remove').hidden=!old;
+    $('remove').hidden=!old;arm(false);
     $('entryTag').hidden=!entry;
     if(entry)$('entryTag').textContent=activePlayers().find(p=>p.slot===entry.slot).name+' · Round '+(entry.round+1);
     shown=null;build();draw();
@@ -472,7 +473,18 @@ function finish(value){
   const b=boards[game];b.entries[entry.slot][entry.round]=value;b.last=null;saveBoard();toBoard();
 }
 $('save').addEventListener('click',()=>finish({n:GAMES[game].numbers.filter(n=>st.numbers.has(n)),m:[...st.mods]}));
-$('remove').addEventListener('click',()=>finish(null));
+/* Delete needs two taps: the first turns the button red, a tap anywhere else turns it back */
+let armedAt=0;
+function arm(on){
+  armedAt=on?Date.now():0;
+  $('remove').classList.toggle('armed',on);
+  $('remove').setAttribute('aria-label',on?'Tap Again to Delete':'Delete');
+}
+$('remove').addEventListener('click',()=>{
+  if(!armedAt)arm(true);
+  else if(Date.now()-armedAt>350)finish(null); // an accidental double tap does not count
+});
+document.addEventListener('pointerdown',e=>{if(armedAt&&!e.target.closest('#remove'))arm(false)},true);
 function drawSwitch(){$('brutal').setAttribute('aria-checked',brutal)}
 $('brutal').addEventListener('click',()=>{
   brutal=!brutal;drawSwitch();
