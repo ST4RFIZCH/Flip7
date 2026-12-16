@@ -55,10 +55,11 @@ dd{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
   <dl>
     <dt>Page Size</dt><dd id="page"></dd>
     <dt>Screen Size</dt><dd id="screen"></dd>
-    <dt>Version</dt><dd>2</dd>
+    <dt>Version</dt><dd id="version"></dd>
   </dl>
 </main>
 <script>
+const VERSION=3; // raise this number with every upload
 const KEY='score-test';
 let scores=[0,0];
 try{const s=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(s)&&s.length===2)scores=s.map(Number)}catch(e){}
@@ -96,6 +97,18 @@ function check(){
 }
 addEventListener('resize',check);addEventListener('pageshow',check);
 check();draw();
+$('version').textContent=VERSION;
+
+// Ask the server for the newest version, bypassing the cache, and switch to it if it is newer
+async function update(){
+  try{
+    const t=await (await fetch('./?t='+Date.now(),{cache:'no-store'})).text();
+    const v=Number((t.match(/const VERSION=(\d+)/)||[])[1]);
+    if(v>VERSION&&new URLSearchParams(location.search).get('v')!==String(v))location.replace('./?v='+v);
+  }catch(e){} // offline: keep using this version
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
+update();
 </script>
 </body>
 </html>
