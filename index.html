@@ -192,7 +192,11 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .mods .x2{--c:#ff8577;background:#752943;box-shadow:inset 0 0 0 1.5px #c24a58}
 .card:active{transform:scale(.94)}
 .card[aria-pressed=true]{background:var(--cream);box-shadow:0 0 0 3px var(--c),0 5px 0 3px rgba(10,8,40,.45);transform:translateY(-2px)}
-.card[aria-pressed=true] span{-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}
+/* Outline of a selected card: an outlined copy lies behind the text.
+   (Older iOS ignores "paint-order" and would draw the outline over the letters.) */
+.ol{display:inline-grid}
+.ol>i{grid-area:1/1;font-style:normal}
+.card[aria-pressed=true] .ol>i:first-child{-webkit-text-stroke:5px var(--ink);color:var(--ink)}
 .mods .card[aria-pressed=true]{background:var(--orange);color:var(--cream);box-shadow:0 0 0 3px var(--cream),0 5px 0 3px rgba(10,8,40,.45)}
 .mods .x2[aria-pressed=true]{background:#f0443f}
 .full .numbers .card[aria-pressed=false]{opacity:.3}
@@ -374,7 +378,7 @@ footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
     <button id="clear">Clear All</button><button id="save">Save</button><button class="icon primary" id="next"></button></footer>
 </main>
 <script>
-const VERSION=25; // raise this number with every upload
+const VERSION=26; // raise this number with every upload
 const CACHE='flip7-app';
 const $=id=>document.getElementById(id);
 /* Shows one label, but reserves the room of all of them */
@@ -423,10 +427,11 @@ try{brutal=localStorage.getItem('vengeance-brutal')==='1'}catch(e){}
 
 /* ---------- Cards ---------- */
 const SIGN={x:['×','Times'],'/':['÷','Divided by'],'+':['+','Plus'],'-':['−','Minus']};
+const outlined=t=>`<i class="ol"><i aria-hidden="true">${t}</i><i>${t}</i></i>`;
 const striped=n=>`<span class="striped"><b>${n}</b><em>${n}</em></span>`;
 function numberCard(id){
   const n=valueOf(id),lucky=id==='L13',special=game==='vengeance'&&(lucky||id==='0');
-  return `<button class="card${lucky?' lucky':''}" data-n="${id}" style="--c:${special?'#ffd84a':COLORS[n]}" aria-label="${lucky?'Lucky 13':'Number '+n}">${special?striped(n):`<span>${n}</span>`}${lucky?'<small>Lucky</small>':''}</button>`;
+  return `<button class="card${lucky?' lucky':''}" data-n="${id}" style="--c:${special?'#ffd84a':COLORS[n]}" aria-label="${lucky?'Lucky 13':'Number '+n}">${special?striped(n):`<span>${outlined(n)}</span>`}${lucky?'<small>Lucky</small>':''}</button>`;
 }
 function build(){
   const g=GAMES[game];
@@ -434,7 +439,7 @@ function build(){
   document.querySelectorAll('.cards>.bonus').forEach(e=>e.remove());
   $('numbers').innerHTML=g.numbers.map(numberCard).join('')+(game==='flip7'?bonus:'');
   if(game==='vengeance')$('numbers').insertAdjacentHTML('afterend',bonus); // here the number cards fill the grid
-  $('mods').innerHTML=g.mods.map(m=>`<button class="card${m[1]==='2'&&'x/'.includes(m[0])?' x2':''}" data-m="${m}" aria-label="${SIGN[m[0]][1]} ${m.slice(1)}"><span><b>${SIGN[m[0]][0]}</b><b>${m.slice(1)}</b></span></button>`).join('');
+  $('mods').innerHTML=g.mods.map(m=>`<button class="card${m[1]==='2'&&'x/'.includes(m[0])?' x2':''}" data-m="${m}" aria-label="${SIGN[m[0]][1]} ${m.slice(1)}"><span><b>${outlined(SIGN[m[0]][0])}</b><b>${outlined(m.slice(1))}</b></span></button>`).join('');
 }
 
 /* ---------- Options: players and rounds ---------- */
@@ -1011,7 +1016,7 @@ function draw(){
   $('app').classList.toggle('full',full);
   $('bonusText').textContent=full?'Flip 7! +15':'Flip 7 Bonus';
   document.querySelectorAll('.pips i').forEach((p,i)=>p.classList.toggle('on',i<numbers.size));
-  label($('clear'),undo?(entry?'Undo':'Undo Clear'):'Clear All',entry?['Clear All','Undo']:['Clear All','Undo Clear']);
+  label($('clear'),undo?'Undo':'Clear All',['Clear All','Undo']);
   if(entry&&!viewing){
     const last=!nextPlayer();
     $('next').innerHTML=icon(last&&isValid()?'check':'next',26);
