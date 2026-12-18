@@ -256,6 +256,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .bonus p{font-size:16px;line-height:1.2;font-weight:700;text-align:center}
 .pips{display:flex;gap:5px}
 .pips i{width:11px;height:15px;border-radius:3px;box-shadow:inset 0 0 0 1.5px #7772bd}
+.vengeance .pips i{box-shadow:inset 0 0 0 1.5px var(--line)} /* blue, like the card outlines */
 .pips i.on{background:var(--gold);box-shadow:none}
 .full .bonus{background:var(--gold);color:var(--ink)}
 .full .bonus p{font-size:19px}
@@ -381,7 +382,7 @@ footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
     <button id="clear">Clear All</button><button id="save">Save</button><button class="icon primary" id="next"></button></footer>
 </main>
 <script>
-const VERSION=28; // raise this number with every upload
+const VERSION=29; // raise this number with every upload
 const CACHE='flip7-app';
 const $=id=>document.getElementById(id);
 /* Shows one label, but reserves the room of all of them */
