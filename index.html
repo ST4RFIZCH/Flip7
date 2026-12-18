@@ -161,21 +161,30 @@ tfoot .faint{color:color-mix(in srgb,var(--cream) 45%,var(--tile))}
 #options section{display:flex;flex-direction:column;gap:12px}
 .playerPart{flex:1 1 0;min-height:0}
 #options h1{font-size:26px;line-height:1.2;font-weight:800}
-.playerPanel{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;border-radius:16px;border:1.5px solid var(--line);padding:0 10px 12px}
-.playerPanel::-webkit-scrollbar{display:none}
+.playerFrame{flex:1 1 0;min-height:0;display:flex;flex-direction:column;border-radius:16px;border:1.5px solid var(--line);padding:0 10px;overflow:hidden}
+.listBox{flex:1 1 0;min-height:0;position:relative}
+.playerScroll{height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:3px 0 12px}
+.playerScroll::-webkit-scrollbar{display:none}
+/* Fades at the edges of the list: shown only where there is more to scroll to */
+.fade{position:absolute;left:-10px;right:-10px;height:30px;pointer-events:none;opacity:0;transition:opacity .2s}
+.fade.top{top:0;background:linear-gradient(var(--bg),transparent)}
+.fade.bottom{bottom:0;background:linear-gradient(transparent,var(--bg))}
+.moreUp .fade.top,.moreDown .fade.bottom{opacity:1}
 .players{display:grid;grid-template-columns:36px 1fr 92px;gap:8px;align-items:center;font-size:15px;font-weight:600;color:var(--soft)}
-.players .colHead{position:sticky;top:0;z-index:1;background:var(--bg);padding:10px 0 4px;margin:0 -4px;padding-left:4px;padding-right:4px;align-self:stretch}
-.players .colHead+.colHead+.colHead{text-align:center}
+.colHeads{flex:none;padding:10px 0 5px}
+.colHeads span+span+span{text-align:center}
 .roundBtn{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--soft);box-shadow:inset 0 0 0 1.5px var(--line)}
 .roundBtn:active{background:var(--tile)}
 #addPlayer{display:grid;margin:12px auto 0;color:var(--cream)}
 #addPlayer[hidden]{display:none}
 .endPart{flex:none;padding-top:18px}
-#options h2{font-size:21px;line-height:1.2;font-weight:800}
+#options h2{font-size:26px;line-height:1.2;font-weight:800}
 .end{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.choice{display:flex;align-items:center;gap:12px;min-height:48px;font-size:18px;font-weight:700;text-align:left;white-space:nowrap}
+.choice{display:flex;align-items:center;gap:12px;min-height:48px;font-size:17px;font-weight:700;text-align:left;min-width:0;line-height:1.2} /* wraps only on very narrow screens */
+.end .stepper{flex:none}
 .choice[aria-checked=true] .circle{background:var(--gold);box-shadow:none;color:var(--ink)}
 .end:has(.choice[aria-checked=false]) .stepper{opacity:.45}
+.end .stepper output{width:calc(4ch + 10px);min-width:0}.end .stepper button{width:46px} /* room for 1000, so the stepper never changes its size */
 #options footer{padding-top:8px}
 input{font:inherit;font-size:18px;font-weight:600;width:100%;height:clamp(40px,calc(var(--h)*0.055),48px);padding:0 14px;border:0;border-radius:12px;background:var(--tile);color:var(--cream);box-shadow:inset 0 0 0 1.5px var(--line);
   -webkit-user-select:text;user-select:text;-webkit-appearance:none;appearance:none}
@@ -318,11 +327,11 @@ footer .primary{background:var(--gold);color:var(--ink);box-shadow:none}
 footer .primary:active{background:#ffe98f}
 footer .primary:disabled{background:var(--gold)}
 footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
-@media (max-width:389px){.choice{font-size:16.5px;gap:10px}.end .stepper button{width:44px}.end .stepper output{min-width:44px}footer{gap:6px}footer button{font-size:15px}footer .icon{flex-basis:45px}footer .fit{padding:0 11px}}
+@media (max-width:389px){.choice{font-size:16px;gap:9px}.end .stepper button{width:42px}.end .stepper output{width:calc(4ch + 4px)}footer{gap:6px}footer button{font-size:15px}footer .icon{flex-basis:45px}footer .fit{padding:0 11px}}
 
 @media (orientation:landscape) and (max-height:520px){
   main{max-width:none}.start{max-width:none}
-  #board{gap:10px}#options{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);gap:0 24px}#options .endPart{padding-top:0;justify-content:center}#options .end .choice{min-height:44px}.head{align-items:center}.head p{display:none}.archived .head p{display:block}
+  #board{gap:10px}#options{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);gap:0 24px}#options .endPart{padding-top:0}#options .endPart footer{margin-top:auto}#options .end .choice{min-height:44px}.head{align-items:center}.head p{display:none}.archived .head p{display:block}
   #app{display:grid;grid-template-columns:1fr 1.7fr;grid-template-rows:1fr auto;gap:10px 20px;padding-top:12px}
   .cards{grid-column:2;grid-row:1/3;gap:10px;justify-content:center}
   .numbers{grid-auto-rows:calc(var(--h)*0.19)}.mods{grid-template-columns:repeat(6,1fr);grid-auto-rows:calc(var(--h)*0.17)}
@@ -375,17 +384,23 @@ footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
 <main id="options" hidden>
   <section class="playerPart">
     <h1 data-t="players">Players</h1>
-    <div class="playerPanel" id="playerPanel">
-      <div class="players" id="players"></div>
-      <button class="roundBtn" id="addPlayer" aria-label="Add Player" data-ta="addPlayer"><svg class="i" width="22" height="22" aria-hidden="true"><use href="#i-plus"/></svg></button>
+    <div class="playerFrame">
+      <div class="players colHeads" aria-hidden="true"><span></span><span data-t="name">Name</span><span data-t="initials">Initials</span></div>
+      <div class="listBox" id="listBox">
+        <div class="playerScroll" id="playerPanel">
+          <div class="players" id="players"></div>
+          <button class="roundBtn" id="addPlayer" aria-label="Add Player" data-ta="addPlayer"><svg class="i" width="22" height="22" aria-hidden="true"><use href="#i-plus"/></svg></button>
+        </div>
+        <i class="fade top"></i><i class="fade bottom"></i>
+      </div>
     </div>
   </section>
   <section class="endPart" role="radiogroup" aria-labelledby="endTitle">
     <h2 id="endTitle" data-t="endOfGame">End of Game</h2>
-    <div class="end"><button class="choice" id="endRounds" data-end="rounds" role="radio" aria-checked="true"><span class="circle"><svg class="i" width="17" height="17" aria-hidden="true"><use href="#i-check"/></svg></span><span data-t="roundsPerGame">Rounds per Game</span></button>
-      <div class="stepper"><button id="less" aria-label="Fewer Rounds" data-ta="fewer">−</button><output id="rounds"></output><button id="more" aria-label="More Rounds" data-ta="more">+</button></div></div>
-    <div class="end"><button class="choice" id="endTarget" data-end="target" role="radio" aria-checked="false"><span class="circle"><svg class="i" width="17" height="17" aria-hidden="true"><use href="#i-check"/></svg></span><span data-t="targetScore">Target Score</span></button>
+    <div class="end"><button class="choice" id="endTarget" data-end="target" role="radio" aria-checked="true"><span class="circle"><svg class="i" width="17" height="17" aria-hidden="true"><use href="#i-check"/></svg></span><span data-t="targetScore">Target Score</span></button>
       <div class="stepper"><button id="lessTarget" aria-label="Lower Target Score" data-ta="lowerTarget">−</button><output id="target"></output><button id="moreTarget" aria-label="Higher Target Score" data-ta="higherTarget">+</button></div></div>
+    <div class="end"><button class="choice" id="endRounds" data-end="rounds" role="radio" aria-checked="false"><span class="circle"><svg class="i" width="17" height="17" aria-hidden="true"><use href="#i-check"/></svg></span><span data-t="numberOfRounds">Number of Rounds</span></button>
+      <div class="stepper"><button id="less" aria-label="Fewer Rounds" data-ta="fewer">−</button><output id="rounds"></output><button id="more" aria-label="More Rounds" data-ta="more">+</button></div></div>
     <footer><button class="primary" id="done" data-t="done">Done</button></footer>
   </section>
 </main>
@@ -433,7 +448,7 @@ footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
     <button id="clear">Clear All</button><button id="save" data-t="save">Save</button><button class="icon primary" id="next"></button></footer>
 </main>
 <script>
-const VERSION=34; // raise this number with every upload
+const VERSION=35; // raise this number with every upload
 const CACHE='flip7-app';
 const $=id=>document.getElementById(id);
 /* Shows one label, but reserves the room of all of them */
@@ -462,12 +477,12 @@ const LANGS={
     // players
     players:'Players',name:'Name',initials:'Initials',playerName:i=>`Player ${i} Name`,playerShort:i=>`Player ${i} Initials`,
     playerDefault:i=>`Player ${i}`,removePlayer:i=>`Remove Player ${i}`,addPlayer:'Add Player',
-    endOfGame:'End of Game',roundsPerGame:'Rounds per Game',fewer:'Fewer Rounds',more:'More Rounds',
+    endOfGame:'End of Game',numberOfRounds:'Number of Rounds',fewer:'Fewer Rounds',more:'More Rounds',
     targetScore:'Target Score',lowerTarget:'Lower Target Score',higherTarget:'Higher Target Score',done:'Done',
     // scoreboard
     back:'Back',deleteGame:'Delete Game',score:'Score',saveImage:'Save as Image',saveCsv:'Save as CSV',
     saveArchive:'Save to Archive',savedArchive:'Saved in Archive',newGame:'New Game',undo:'Undo',addPlayers:'Add Players',
-    roundOf:(r,n)=>`Round ${r} of ${n}`,round:r=>`Round ${r}`,addScoreFor:name=>`Add Score for ${name}`,totalsUpTo:r=>`Totals up to Round ${r}`,
+    roundOf:(r,n)=>`Round ${r} of ${n}`,roundTarget:(r,v)=>`Round ${r} • ${v} Points`,round:r=>`Round ${r}`,addScoreFor:name=>`Add Score for ${name}`,totalsUpTo:r=>`Totals up to Round ${r}`,
     empty:'Empty',total:'Total',rank:'Rank',tie:names=>`Tie: ${names}`,wins:name=>`${name} Wins!`,title:'Title',
     storageFull:'Storage Full',notSaved:'The Game Could Not Be Saved',ok:'OK',
     // archive
@@ -501,12 +516,12 @@ const LANGS={
     // players
     players:'Players',name:'Name',initials:'Initials',playerName:i=>`Player ${i} Name`,playerShort:i=>`Player ${i} Initials`,
     playerDefault:i=>`Player ${i}`,removePlayer:i=>`Remove Player ${i}`,addPlayer:'Add Player',
-    endOfGame:'End of Game',roundsPerGame:'Rounds per Game',fewer:'Fewer Rounds',more:'More Rounds',
+    endOfGame:'End of Game',numberOfRounds:'Number of Rounds',fewer:'Fewer Rounds',more:'More Rounds',
     targetScore:'Target Score',lowerTarget:'Lower Target Score',higherTarget:'Higher Target Score',done:'Done',
     // scoreboard
     back:'Back',deleteGame:'Delete Game',score:'Score',saveImage:'Save as Image',saveCsv:'Save as CSV',
     saveArchive:'Save to Archive',savedArchive:'Saved in Archive',newGame:'New Game',undo:'Undo',addPlayers:'Add Players',
-    roundOf:(r,n)=>`Round ${r} of ${n}`,round:r=>`Round ${r}`,addScoreFor:name=>`Add Score for ${name}`,totalsUpTo:r=>`Totals up to Round ${r}`,
+    roundOf:(r,n)=>`Round ${r} of ${n}`,roundTarget:(r,v)=>`Round ${r} • ${v} Points`,round:r=>`Round ${r}`,addScoreFor:name=>`Add Score for ${name}`,totalsUpTo:r=>`Totals up to Round ${r}`,
     empty:'Empty',total:'Total',rank:'Rank',tie:names=>`Tie: ${names}`,wins:name=>`${name} Wins!`,title:'Title',
     storageFull:'Storage Full',notSaved:'The Game Could Not Be Saved',ok:'OK',
     // archive
@@ -586,7 +601,7 @@ function build(){
 }
 
 /* ---------- Options: players and rounds ---------- */
-const MAXPLAYERS=100,MAXROUNDS=100,TARGET=[10,1000,10],MAXLOG=1000; // target score: lowest, highest, step; MAXLOG: rounds an archived game may have
+const MAXPLAYERS=100,MAXROUNDS=100,TARGET=[1,1000],DEFAULT={rounds:10,target:200},MAXLOG=1000; // target score: lowest, highest; MAXLOG: rounds an archived game may have
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const clean=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
@@ -595,16 +610,16 @@ const options=load('flip7-options',{});
 {
   const str=v=>typeof v==='string'?v:'',list=Array.isArray(options.players)?options.players.filter(p=>p&&typeof p==='object'):[];
   if(list.length&&list.every(p=>!p.id)){ // older versions: 8 fixed rows, empty ones not used; the id is the old row number + 1
-    options.players=list.map((p,i)=>({id:i+1,name:str(p.name),short:str(p.short)})).filter(p=>p.name.trim()||p.short.trim());
+    options.players=list.map((p,i)=>({id:i+1,name:str(p.name),short:Array.from(str(p.short)).slice(0,3).join('')})).filter(p=>p.name.trim()||p.short.trim());
     options.nextId=list.length+1;
-  }else options.players=list.filter(p=>Number.isInteger(p.id)&&p.id>0).map(p=>({id:p.id,name:str(p.name),short:str(p.short)})).slice(0,MAXPLAYERS);
+  }else options.players=list.filter(p=>Number.isInteger(p.id)&&p.id>0).map(p=>({id:p.id,name:str(p.name),short:Array.from(str(p.short)).slice(0,3).join('')})).slice(0,MAXPLAYERS);
   if(!options.players.length&&!options.started)options.players=[1,2,3,4].map(id=>({id,name:'',short:''})); // a new app starts with 4 rows
   options.started=true;
   options.nextId=Math.max(Number(options.nextId)||1,...options.players.map(p=>p.id+1));
 }
-options.rounds=Math.min(MAXROUNDS,Math.max(1,Number(options.rounds)||10));
-options.target=Math.min(TARGET[1],Math.max(TARGET[0],Math.round((Number(options.target)||200)/TARGET[2])*TARGET[2]));
-options.end=options.end==='target'?'target':'rounds';
+options.rounds=Math.min(MAXROUNDS,Math.max(1,Math.round(Number(options.rounds))||DEFAULT.rounds));
+options.target=Math.min(TARGET[1],Math.max(TARGET[0],Math.round(Number(options.target))||DEFAULT.target));
+options.end=options.end==='rounds'?'rounds':'target'; // the target score is the default
 const storeOptions=()=>store('flip7-options',options);
 storeOptions();
 const suggest=name=>Array.from(name.trim().replace(/\s/g,'')).slice(0,3).join('').toUpperCase();
@@ -614,10 +629,11 @@ const shortFor=(p,i)=>p.name.trim()?suggest(p.name):String(i+1);
 const activePlayers=()=>options.players.map((p,i)=>({slot:p.id,name:p.name.trim()||T.playerDefault(i+1),short:p.short.trim()||shortFor(p,i)}));
 
 function drawPlayers(){
-  $('players').innerHTML=`<span class="colHead"></span><span class="colHead">${T.name}</span><span class="colHead">${T.initials}</span>`+options.players.map((p,i)=>`<button class="roundBtn" data-remove="${p.id}" aria-label="${T.removePlayer(i+1)}">${icon('minus',22)}</button>
+  $('players').innerHTML=options.players.map((p,i)=>`<button class="roundBtn" data-remove="${p.id}" aria-label="${T.removePlayer(i+1)}">${icon('minus',22)}</button>
   <input data-i="${i}" data-f="name" maxlength="14" aria-label="${T.playerName(i+1)}" value="${clean(p.name)}" placeholder="${clean(T.playerDefault(i+1))}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words" enterkeyhint="next">
-  <input class="short" data-i="${i}" data-f="short" maxlength="4" aria-label="${T.playerShort(i+1)}" value="${clean(p.short)}" placeholder="${clean(shortFor(p,i))}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters" enterkeyhint="next">`).join('');
+  <input class="short" data-i="${i}" data-f="short" maxlength="3" aria-label="${T.playerShort(i+1)}" value="${clean(p.short)}" placeholder="${clean(shortFor(p,i))}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters" enterkeyhint="next">`).join('');
   $('addPlayer').hidden=options.players.length>=MAXPLAYERS;
+  if(!$('options').hidden)drawFades();
 }
 drawPlayers();
 $('players').addEventListener('input',e=>{
@@ -631,15 +647,22 @@ $('players').addEventListener('click',e=>{
   const b=e.target.closest('[data-remove]');if(!b)return;
   twoTaps(b,()=>{
     const panel=$('playerPanel'),top=panel.scrollTop;
-    options.players=options.players.filter(p=>p.id!==+b.dataset.remove);storeOptions();drawPlayers();panel.scrollTop=top;
+    options.players=options.players.filter(p=>p.id!==+b.dataset.remove);storeOptions();drawPlayers();panel.scrollTop=top;drawFades();
   });
 });
 /* Plus: a new row at the end */
 $('addPlayer').addEventListener('click',()=>{
   if(options.players.length>=MAXPLAYERS)return;
   options.players.push({id:options.nextId++,name:'',short:''});storeOptions();drawPlayers();
-  const panel=$('playerPanel');panel.scrollTop=panel.scrollHeight;
+  const panel=$('playerPanel');panel.scrollTop=panel.scrollHeight;drawFades();
 });
+function drawFades(){
+  const sc=$('playerPanel'),box=$('listBox');
+  box.classList.toggle('moreUp',sc.scrollTop>1);
+  box.classList.toggle('moreDown',sc.scrollTop+sc.clientHeight<sc.scrollHeight-1);
+}
+$('playerPanel').addEventListener('scroll',drawFades,{passive:true});
+addEventListener('resize',()=>{if(view==='options')drawFades()});
 $('players').addEventListener('change',e=>{if(e.target.dataset.f==='short')e.target.value=e.target.value.toUpperCase()});
 $('players').addEventListener('keydown',e=>{
   if(e.key!=='Enter')return;
@@ -655,23 +678,34 @@ function drawRounds(){
 }
 /* Using a stepper also chooses its option */
 function choose(end){if(options.end!==end){options.end=end;drawRounds();storeOptions()}}
-function stepRounds(d,key){
-  const target=key==='target',[lo,hi]=target?TARGET:[1,MAXROUNDS];
+/* d: -1 or +1; tens: go to the next multiple of 10 in that direction */
+function stepRounds(d,key,tens=false){
+  const target=key==='target',[lo,hi]=target?TARGET:[1,MAXROUNDS],now=options[key];
   choose(target?'target':'rounds');
-  const v=Math.min(hi,Math.max(lo,options[key]+d*(target?TARGET[2]:1)));
-  if(v===options[key])return false;
+  const next=tens?(d>0?Math.floor(now/10)*10+10:Math.ceil(now/10)*10-10):now+d;
+  const v=Math.min(hi,Math.max(lo,next));
+  if(v===now)return false;
   options[key]=v;drawRounds();storeOptions();return true;
 }
+/* A double tap on the number sets it back to its default */
+for(const key of ['rounds','target']){
+  let last=0;
+  $(key).addEventListener('click',()=>{
+    const t=Date.now();
+    if(t-last<400){last=0;choose(key);options[key]=DEFAULT[key];drawRounds();storeOptions()}else last=t;
+  });
+}
 for(const b of document.querySelectorAll('.choice'))b.addEventListener('click',()=>choose(b.dataset.end));
-/* Hold a button: the first repeat comes after 400 ms, then faster and faster up to 30 steps per second */
+/* Hold a button: the first repeat comes after 400 ms.
+   Rounds: then faster and faster up to 30 steps per second. Target score: steps of 10, 10 per second. */
 let holdTimer=0,byPointer=false;
 const stopHold=()=>{clearTimeout(holdTimer);holdTimer=0};
 for(const[id,d,key]of[['less',-1,'rounds'],['more',1,'rounds'],['lessTarget',-1,'target'],['moreTarget',1,'target']]){
   $(id).addEventListener('pointerdown',e=>{
     if(e.button)return;
     stopHold();byPointer=true;stepRounds(d,key);
-    let wait=220;
-    const repeat=()=>{if(!stepRounds(d,key))return stopHold();wait=Math.max(33,wait*.86);holdTimer=setTimeout(repeat,wait)};
+    let wait=key==='target'?100:220;
+    const repeat=()=>{if(!stepRounds(d,key,key==='target'))return stopHold();if(key!=='target')wait=Math.max(33,wait*.86);holdTimer=setTimeout(repeat,wait)};
     holdTimer=setTimeout(repeat,400);
   });
   $(id).addEventListener('pointerleave',stopHold);
@@ -758,11 +792,11 @@ const isArchived=d=>{
 
 let boardPos=null; // where the board was scrolled to when a field was opened
 let picked=null; // the round selected by its number, or null
-/* The narrowest a player column may be: four of the widest letters in the name row, plus a little room */
-let widest=0;
-function minColumn(){
-  if(!widest){const x=document.createElement('canvas').getContext('2d');x.font='800 16px ui-rounded,"SF Pro Rounded",system-ui,sans-serif';widest=Math.max(...['W','M'].map(c=>x.measureText(c.repeat(4)).width))}
-  return Math.max(54,Math.ceil(widest)+12);
+/* The narrowest a player column may be: wide enough for the widest initials of this game, plus a little room */
+const measure=document.createElement('canvas').getContext('2d');
+function minColumn(ps){
+  measure.font='800 16px ui-rounded,"SF Pro Rounded",system-ui,sans-serif';
+  return Math.max(54,Math.ceil(Math.max(0,...ps.map(p=>measure.measureText(p.short).width)))+12);
 }
 function drawBoard(follow=true){
   const d=sheet(),{ps,rounds:n,now,latest,winners}=d,wrap=$('boardWrap'),b=viewing?null:boards[game],done=winners.length>0;
@@ -793,7 +827,7 @@ function drawBoard(follow=true){
     return;
   }
   if(done)$('boardTitle').innerHTML=clean(d.title)+icon('pen',18);
-  else $('boardTitle').textContent=d.target?T.round(now+1):T.roundOf(now+1,n);
+  else $('boardTitle').textContent=d.target?T.roundTarget(now+1,d.target):T.roundOf(now+1,n);
   let h='<div class="scroll"><table><thead><tr><th class="corner"></th>'+ps.map(p=>`<th><button data-slot="${p.slot}" aria-label="${viewing?clean(p.name):T.addScoreFor(clean(p.name))}">${clean(p.short)}</button></th>`).join('')+'</tr></thead><tbody>';
   for(let i=0;i<n;i++)h+=`<tr class="${i===now?'now':''}"><th><button data-pick="${i}" aria-pressed="false" aria-label="${T.totalsUpTo(i+1)}"${i>reach?' disabled':''}>${i+1}</button></th>`+ps.map(p=>{
     const v=p.values[i];
@@ -804,7 +838,7 @@ function drawBoard(follow=true){
   const sc=wrap.querySelector('.scroll');
   // All player columns have the same width, wide enough for the widest possible initials.
   // If not all players fit, cut off the last visible column, as a hint that there is more to the right.
-  const space=wrap.clientWidth-46,least=minColumn();
+  const space=wrap.clientWidth-46,least=minColumn(ps);
   const col=ps.length*least>space?space/(Math.floor(space/least-.45)+.45):space/ps.length;
   sc.style.setProperty('--col',col+'px');
   sc.classList.toggle('narrow',col<62); // three digits and a sign need a little less size then
@@ -1044,7 +1078,7 @@ document.addEventListener('pointerdown',e=>{if(armed&&!armed.contains(e.target))
 /* ---------- Image of the whole scoreboard ---------- */
 function drawImage(d,time){
   const css=getComputedStyle(document.documentElement),c=n=>css.getPropertyValue('--'+n).trim();
-  const M=22,HEAD=100,FIRST=52,ROW=40,TOP=46,SUM=52,RANK=d.ps.length>1?40:0,col=Math.max(64,minColumn(),(400-FIRST)/d.ps.length);
+  const M=22,HEAD=100,FIRST=52,ROW=40,TOP=46,SUM=52,RANK=d.ps.length>1?40:0,col=Math.max(64,minColumn(d.ps)+4,(400-FIRST)/d.ps.length);
   const tw=FIRST+col*d.ps.length,th=TOP+ROW*d.rounds+SUM+RANK,w=tw+2*M,h=HEAD+th+M;
   // as sharp as possible within the size that iPhones can handle
   const scale=Math.min(3,Math.sqrt(16e6/(w*h)),8000/h,8000/w);
@@ -1166,7 +1200,7 @@ function go(to,name,field=null,follow=true){
     $('modeBrutal').hidden=!(brutal&&game==='vengeance');
     $('modePlayers').textContent=n?options.end==='target'?T.playersTarget(n,options.target):T.playersRounds(n,options.rounds):T.noPlayers;
   }
-  if(to==='options'){optionsFrom=[from,game];$('options').scrollTop=0}
+  if(to==='options'){optionsFrom=[from,game];$('options').scrollTop=0;drawFades()}
   if(to==='board')drawBoard(follow);
   if(to==='archive')drawArchive();
   if(to==='app'){
