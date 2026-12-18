@@ -58,8 +58,8 @@ main{position:absolute;inset:0;margin:auto;max-width:600px;max-height:1060px;dis
 .scroll{max-height:100%;overflow:auto;overscroll-behavior:none;border-radius:16px;background:var(--tile);scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .scroll::-webkit-scrollbar{display:none}
 .scroll,.scroll *{touch-action:pan-x pan-y}
-table{border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums}
-th,td{padding:0;min-width:var(--col,54px);height:46px;text-align:center;background:var(--tile);border-bottom:1px solid var(--line)}
+table{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+th,td{padding:0;width:var(--col,54px);min-width:var(--col,54px);max-width:var(--col,54px);height:46px;text-align:center;background:var(--tile);border-bottom:1px solid var(--line)}
 tbody tr:last-child>*{border-bottom:0}
 .scroll button{display:block;width:100%;height:46px;font-size:19px;font-weight:500}
 .scroll button:active{background:var(--line)}
@@ -70,8 +70,8 @@ thead th{border-bottom:0}
 thead th::after,tfoot>tr>*::after{content:"";position:absolute;left:-1px;right:-1px;height:2px;background:var(--soft)}
 thead .corner::after,tfoot>tr>th::after{right:-2px}
 thead th::after{bottom:0;background:var(--line)}tfoot>tr>*::after{top:0}
-.scroll thead button{font-size:16px;font-weight:800;color:var(--cream)}
-tbody th,.corner,tfoot th{position:sticky;left:0;z-index:1;min-width:44px;width:44px;font-size:15px;font-weight:600;color:var(--soft);border-right:2px solid var(--line)} /* as thick as the line below the names */
+.scroll thead button{font-size:16px;font-weight:800;color:var(--cream);white-space:nowrap;overflow:hidden}
+tbody th,.corner,tfoot th{position:sticky;left:0;z-index:1;min-width:46px;width:46px;max-width:46px;font-size:15px;font-weight:600;color:var(--soft);border-right:2px solid var(--line)} /* as thick as the line below the names */
 thead .corner,tfoot th{z-index:3}
 tfoot>tr>*{position:sticky;bottom:0;z-index:2;height:54px;border-bottom:0}
 tfoot th{z-index:3;font-size:13px;color:var(--cream)}
@@ -156,10 +156,27 @@ tfoot .faint{color:color-mix(in srgb,var(--cream) 45%,var(--tile))}
 #picture button{height:50px;width:100%;border-radius:12px;background:var(--gold);color:var(--ink)}
 
 /* Options */
-#options{overflow-y:auto;scrollbar-width:none}
-#options::-webkit-scrollbar{display:none}
+/* Options: the player list on top (scrolls on its own), the end of the game below */
+#options{gap:0}
+#options section{display:flex;flex-direction:column;gap:12px}
+.playerPart{flex:1 1 0;min-height:0}
 #options h1{font-size:26px;line-height:1.2;font-weight:800}
-.players{display:grid;grid-template-columns:20px 1fr 92px;gap:8px;align-items:center;font-size:15px;font-weight:600;color:var(--soft)}
+.playerPanel{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;border-radius:16px;border:1.5px solid var(--line);padding:0 10px 12px}
+.playerPanel::-webkit-scrollbar{display:none}
+.players{display:grid;grid-template-columns:36px 1fr 92px;gap:8px;align-items:center;font-size:15px;font-weight:600;color:var(--soft)}
+.players .colHead{position:sticky;top:0;z-index:1;background:var(--bg);padding:10px 0 4px;margin:0 -4px;padding-left:4px;padding-right:4px;align-self:stretch}
+.players .colHead+.colHead+.colHead{text-align:center}
+.roundBtn{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--soft);box-shadow:inset 0 0 0 1.5px var(--line)}
+.roundBtn:active{background:var(--tile)}
+#addPlayer{display:grid;margin:12px auto 0;color:var(--cream)}
+#addPlayer[hidden]{display:none}
+.endPart{flex:none;padding-top:18px}
+#options h2{font-size:21px;line-height:1.2;font-weight:800}
+.end{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.choice{display:flex;align-items:center;gap:12px;min-height:48px;font-size:18px;font-weight:700;text-align:left;white-space:nowrap}
+.choice[aria-checked=true] .circle{background:var(--gold);box-shadow:none;color:var(--ink)}
+.end:has(.choice[aria-checked=false]) .stepper{opacity:.45}
+#options footer{padding-top:8px}
 input{font:inherit;font-size:18px;font-weight:600;width:100%;height:clamp(40px,calc(var(--h)*0.055),48px);padding:0 14px;border:0;border-radius:12px;background:var(--tile);color:var(--cream);box-shadow:inset 0 0 0 1.5px var(--line);
   -webkit-user-select:text;user-select:text;-webkit-appearance:none;appearance:none}
 input::placeholder{color:#9b96cf;opacity:1}
@@ -171,8 +188,7 @@ input.short{text-align:center;padding:0 6px}
 .stepper{display:flex;align-items:center;border-radius:12px;background:var(--tile);box-shadow:inset 0 0 0 1.5px var(--line)}
 .stepper button{touch-action:none;width:54px;height:48px;font-size:26px;font-weight:600}
 .stepper button:active{background:var(--line);border-radius:12px}
-.stepper output{min-width:40px;text-align:center;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}
-#options footer{margin-top:auto;padding-top:8px}
+.stepper output{min-width:48px;text-align:center;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}
 .modeHead{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 12px}.modeHead h1{margin:0}
 .modeHead .tag{margin:0}
 .pic{width:88px;justify-self:center}
@@ -180,6 +196,24 @@ input.short{text-align:center;padding:0 6px}
 .pill{white-space:nowrap;flex:none;align-self:center;display:flex;align-items:center;gap:9px;height:52px;padding:0 22px;border-radius:26px;background:var(--tile);font-size:17px;font-weight:700}
 .pill.round{width:52px;padding:0;justify-content:center}
 .pill:active{background:var(--line)}
+/* Archive alone stays exactly in the middle. When the language button shows, Archive moves left
+   by half its width (plus gap), so the pair is centred. The language button only fades: its own
+   movement runs exactly against that of its row, with the same timing, so it stays in place. */
+.startRow{flex:none;display:flex;justify-content:center}
+.startPills{--rw:52px;--move:calc((var(--rw) + 10px)/2);position:relative;display:flex;transition:transform .32s cubic-bezier(.3,.7,.3,1)}
+#language{position:absolute;left:calc(100% + 10px);top:0;opacity:0;transform:translateX(calc(var(--move)*-1));transition:opacity .32s ease,transform .32s cubic-bezier(.3,.7,.3,1)}
+.langOn .startPills{transform:translateX(calc(var(--move)*-1))}
+.langOn #language{opacity:1;transform:none}
+.instant .startPills,.instant #language{transition:none}
+/* Language menu: the languages in the middle, the back button centred at the bottom */
+#langMenu{padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
+.langList{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:safe center;gap:18px;overflow-y:auto;scrollbar-width:none}
+.langList::-webkit-scrollbar{display:none}
+.langs{display:flex;flex-direction:column;align-items:center;gap:clamp(12px,calc(var(--h)*.036),36px)}
+.langs button{width:100%;max-width:320px;height:60px;border-radius:18px;background:var(--tile);font-size:20px;font-weight:700;box-shadow:inset 0 0 0 1.5px var(--line)}
+.langs button:active{background:var(--line)}
+.langs button:disabled{opacity:.4;cursor:default;background:var(--tile)} /* not translated yet */
+.langs button[aria-checked=true]{box-shadow:inset 0 0 0 3px var(--gold)} /* the selected language: golden border only */
 
 /* Cards */
 .cards{flex:0 1 auto;display:flex;flex-direction:column;gap:14px}
@@ -284,11 +318,11 @@ footer .primary{background:var(--gold);color:var(--ink);box-shadow:none}
 footer .primary:active{background:#ffe98f}
 footer .primary:disabled{background:var(--gold)}
 footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
-@media (max-width:389px){footer{gap:6px}footer button{font-size:15px}footer .icon{flex-basis:45px}footer .fit{padding:0 11px}}
+@media (max-width:389px){.choice{font-size:16.5px;gap:10px}.end .stepper button{width:44px}.end .stepper output{min-width:44px}footer{gap:6px}footer button{font-size:15px}footer .icon{flex-basis:45px}footer .fit{padding:0 11px}}
 
 @media (orientation:landscape) and (max-height:520px){
   main{max-width:none}.start{max-width:none}
-  #board,#options{gap:10px}.head{align-items:center}.head p{display:none}.archived .head p{display:block}
+  #board{gap:10px}#options{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);gap:0 24px}#options .endPart{padding-top:0;justify-content:center}#options .end .choice{min-height:44px}.head{align-items:center}.head p{display:none}.archived .head p{display:block}
   #app{display:grid;grid-template-columns:1fr 1.7fr;grid-template-rows:1fr auto;gap:10px 20px;padding-top:12px}
   .cards{grid-column:2;grid-row:1/3;gap:10px;justify-content:center}
   .numbers{grid-auto-rows:calc(var(--h)*0.19)}.mods{grid-template-columns:repeat(6,1fr);grid-auto-rows:calc(var(--h)*0.17)}
@@ -296,58 +330,75 @@ footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
   #score,.vengeance #score,.entry #score,.vengeance .entry #score{font-size:calc(var(--h)*0.34)}
   .vengeance .cards{gap:8px}.vengeance .numbers{grid-auto-rows:calc(var(--h)*0.165)}.vengeance .mods{grid-auto-rows:calc(var(--h)*0.14)}.vengeance .bonus{height:30px}
   .card small{display:none}.lucky .striped{margin:0}footer button{font-size:15px}#app footer{gap:6px}#app footer button{padding:0 4px}#app footer .icon{flex-basis:44px;padding:0}#entryTag{max-width:100%}#brutalTag{top:auto;bottom:0}.game strong{font-size:30px}
-  .start{display:flex;flex-flow:row wrap;align-content:center;gap:14px}.start h1{flex:0 0 100%}.modeHead{flex:0 0 100%}.modeHead h1{flex:none}.pill{height:44px;margin:0 auto}.pills{flex:0 0 100%}.pills .pill{margin:0}.pill.round{width:44px}.game,.slot{flex:1 1 40%;min-height:180px}.switch{padding:12px 16px 14px 24px}
+  .start{display:flex;flex-flow:row wrap;align-content:center;gap:14px}.start h1{flex:0 0 100%}.modeHead{flex:0 0 100%}.modeHead h1{flex:none}.pill{height:44px;margin:0 auto}.startRow{flex:0 0 100%}.startPills{--rw:44px}.startPills .pill{margin:0}.pills{flex:0 0 100%}.pills .pill{margin:0}#langMenu .pills{flex:none}.langs button{height:46px}.langs{gap:8px}#langMenu{padding-bottom:calc(env(safe-area-inset-bottom) + 12px)}.pill.round{width:44px}.game,.slot{flex:1 1 40%;min-height:180px}.switch{padding:12px 16px 14px 24px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="inset" style="position:absolute;visibility:hidden;height:env(safe-area-inset-top)"></div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4.500L7.500 12l7.500 7.500"/></symbol><symbol id="i-next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.500l7.500 7.500L9 19.500"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.500 12.800l5 5L19.500 7"/></symbol><symbol id="i-bin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.500h6V7M6.500 7l.8 12.500h9.400L17.500 7M10 11v5M14 11v5"/></symbol><symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9.500A1.500 1.500 0 0 0 6.500 20h11a1.500 1.500 0 0 0 1.500-1.500V9M10 13h4"/></symbol><symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.500" y="4" width="19" height="16" rx="2.500"/><circle cx="8" cy="9.500" r="1.700"/><path d="M3 17.500l5.200-4.700 3.600 3.200 4.200-4.500 5.500 5.500"/></symbol><symbol id="i-csv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.500 1.500H5.500A2 2 0 0 0 3.500 3.500v17a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2V7.500ZM14.500 1.500V7.500h6" stroke-width="1.800"/><text x="12" y="18" text-anchor="middle" font-size="7.600" font-weight="800" fill="currentColor" stroke="none" font-family="ui-rounded,system-ui,sans-serif">csv</text></symbol><symbol id="i-export" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9H6.500A1.500 1.500 0 0 0 5 10.500v9A1.500 1.500 0 0 0 6.500 21h11a1.500 1.500 0 0 0 1.500-1.500v-9A1.500 1.500 0 0 0 17.500 9H16M12 15V2.500M8 6l4-3.800L16 6"/></symbol><symbol id="i-import" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9H6.500A1.500 1.500 0 0 0 5 10.500v9A1.500 1.500 0 0 0 6.500 21h11a1.500 1.500 0 0 0 1.500-1.500v-9A1.500 1.500 0 0 0 17.500 9H16M12 2v13M8 11.500l4 3.800 4-3.800"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.500L16 4.500a1.800 1.800 0 0 1 2.600 0l.9.900a1.800 1.800 0 0 1 0 2.600L8.500 19Z"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4.500L7.500 12l7.500 7.500"/></symbol><symbol id="i-next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.500l7.500 7.500L9 19.500"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.500 12.800l5 5L19.500 7"/></symbol><symbol id="i-bin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.500h6V7M6.500 7l.8 12.500h9.400L17.500 7M10 11v5M14 11v5"/></symbol><symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9.500A1.500 1.500 0 0 0 6.500 20h11a1.500 1.500 0 0 0 1.500-1.500V9M10 13h4"/></symbol><symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.500" y="4" width="19" height="16" rx="2.500"/><circle cx="8" cy="9.500" r="1.700"/><path d="M3 17.500l5.200-4.700 3.600 3.200 4.200-4.500 5.500 5.500"/></symbol><symbol id="i-csv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.500 1.500H5.500A2 2 0 0 0 3.500 3.500v17a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2V7.500ZM14.500 1.500V7.500h6" stroke-width="1.800"/><text x="12" y="18" text-anchor="middle" font-size="7.600" font-weight="800" fill="currentColor" stroke="none" font-family="ui-rounded,system-ui,sans-serif">csv</text></symbol><symbol id="i-export" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9H6.500A1.500 1.500 0 0 0 5 10.500v9A1.500 1.500 0 0 0 6.500 21h11a1.500 1.500 0 0 0 1.500-1.500v-9A1.500 1.500 0 0 0 17.500 9H16M12 15V2.500M8 6l4-3.800L16 6"/></symbol><symbol id="i-import" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9H6.500A1.500 1.500 0 0 0 5 10.500v9A1.500 1.500 0 0 0 6.500 21h11a1.500 1.500 0 0 0 1.500-1.500v-9A1.500 1.500 0 0 0 17.500 9H16M12 2v13M8 11.500l4 3.800 4-3.800"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.500L16 4.500a1.800 1.800 0 0 1 2.600 0l.9.900a1.800 1.800 0 0 1 0 2.600L8.500 19Z"/></symbol><symbol id="i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 12h12"/></symbol><symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></symbol><symbol id="i-lang" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 1.6v1.9M2 5h11M10.400 5.400C9.100 9.600 6.300 12.300 1.900 14M4.500 5.400C5.800 9.600 8.700 12.300 13.100 14"/><path d="M13.500 22.300L17.700 11.200 21.900 22.300M15.100 18.300h5.200"/></symbol></svg>
 <main id="start" class="start">
-  <h1>Choose Your Game</h1>
+  <h1 data-t="chooseGame">Choose Your Game</h1>
   <button class="game" data-game="flip7" style="--b:#ffab2e;--g:#1d1b47">
     <span class="fan" aria-hidden="true"><i style="--k:#f0443f"></i><i style="--k:#ffd84a"></i><i style="--k:#fdf3d3;--n:#f0443f">7</i></span>
-    <span><strong>Flip 7</strong><em>The Original</em></span></button>
+    <span><strong data-t="flip7">Flip 7</strong><em data-t="original">The Original</em></span></button>
   <div class="slot">
     <button class="game" data-game="vengeance" style="--b:#d93a3f;--g:#fff6df">
       <span class="fan" aria-hidden="true"><i style="--k:#8f45d6"></i><i style="--k:#2f9bff"></i><i style="--k:#173d66;--n:#fdf3d3">7</i></span>
-      <span><em class="above">With A</em><strong>Vengeance</strong></span></button>
-    <button class="switch" id="brutal" role="switch" aria-checked="false"><span>Brutal Mode</span><i></i></button>
+      <span><em class="above" data-t="withA">With A</em><strong data-t="vengeance">Vengeance</strong></span></button>
+    <button class="switch" id="brutal" role="switch" aria-checked="false"><span data-t="brutalMode">Brutal Mode</span><i></i></button>
   </div>
-  <button id="openArchive" class="pill"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-box"/></svg>Archive</button>
+  <div class="startRow"><div class="startPills" id="startPills">
+    <button id="openArchive" class="pill"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-box"/></svg><span data-t="archive">Archive</span></button>
+    <button id="language" class="pill round" aria-label="Language" data-ta="language" inert><svg class="i" width="26" height="26" aria-hidden="true"><use href="#i-lang"/></svg></button>
+  </div></div>
+</main>
+
+<main id="langMenu" hidden>
+  <div class="langList"><div class="langs" id="langs" role="radiogroup" aria-label="Language" data-ta="language"></div></div>
+  <div class="pills"><button class="pill round" id="langBack" aria-label="Back" data-ta="back"><svg class="i" width="26" height="26" aria-hidden="true"><use href="#i-back"/></svg></button></div>
 </main>
 
 <main id="mode" class="start" hidden>
-  <div class="modeHead"><h1 id="modeGame"></h1><span class="tag" id="modeBrutal">Brutal Mode</span></div>
+  <div class="modeHead"><h1 id="modeGame"></h1><span class="tag" id="modeBrutal" data-t="brutalMode">Brutal Mode</span></div>
   <button class="game" data-mode="app" style="--b:#43c5cc;--g:#10233f">
     <svg class="pic" viewBox="0 0 96 112" aria-hidden="true"><g stroke="#10233f" stroke-width="4" stroke-linejoin="round"><rect x="10" y="6" width="76" height="100" rx="13" fill="#fdf3d3"/><rect x="21" y="18" width="54" height="22" rx="5" fill="#173d66"/></g>
       <g fill="#f0443f"><rect x="21" y="50" width="14" height="12" rx="3"/><rect x="41" y="50" width="14" height="12" rx="3"/><rect x="21" y="66" width="14" height="12" rx="3"/><rect x="41" y="66" width="14" height="12" rx="3"/><rect x="21" y="82" width="14" height="12" rx="3"/><rect x="41" y="82" width="14" height="12" rx="3"/></g><g fill="#ffab2e"><rect x="61" y="50" width="14" height="12" rx="3"/><rect x="61" y="66" width="14" height="28" rx="3"/></g></svg>
-    <span><strong>Calculator</strong><em>Add Up One Hand</em></span></button>
+    <span><strong data-t="calculator">Calculator</strong><em data-t="addUp">Add Up One Hand</em></span></button>
   <button class="game" data-mode="board" style="--b:#ffd84a;--g:#1d1b47">
     <svg class="pic" viewBox="0 0 96 112" aria-hidden="true"><rect x="10" y="6" width="76" height="100" rx="13" fill="#fdf3d3"/><path d="M10 34V19A13 13 0 0 1 23 6H73A13 13 0 0 1 86 19V34Z" fill="#8f45d6"/><path d="M10 34H86M10 58H86M10 82H86M35 6V106M61 6V106" stroke="#1d1b47" stroke-width="3"/><rect x="10" y="6" width="76" height="100" rx="13" fill="none" stroke="#1d1b47" stroke-width="4"/></svg>
-    <span><strong>Scoreboard</strong><em id="modePlayers"></em></span></button>
-  <div class="pills"><button class="pill" id="modeBack">Menu</button><button class="pill round" id="modeOptions" aria-label="Options"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="1" stroke-linejoin="round" d="M9.75 4.74L10.00 1.59L14.00 1.59L14.25 4.74L15.55 5.28L17.94 3.22L20.78 6.06L18.72 8.45L19.26 9.75L22.41 10.00L22.41 14.00L19.26 14.25L18.72 15.55L20.78 17.94L17.94 20.78L15.55 18.72L14.25 19.26L14.00 22.41L10.00 22.41L9.75 19.26L8.45 18.72L6.06 20.78L3.22 17.94L5.28 15.55L4.74 14.25L1.59 14.00L1.59 10.00L4.74 9.75L5.28 8.45L3.22 6.06L6.06 3.22L8.45 5.28ZM12 8.3a3.7 3.7 0 1 0 0 7.4a3.7 3.7 0 1 0 0-7.4Z"/></svg></button></div>
+    <span><strong data-t="scoreboard">Scoreboard</strong><em id="modePlayers"></em></span></button>
+  <div class="pills"><button class="pill" id="modeBack" data-t="menu">Menu</button><button class="pill round" id="modeOptions" aria-label="Options" data-ta="options"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="1" stroke-linejoin="round" d="M9.75 4.74L10.00 1.59L14.00 1.59L14.25 4.74L15.55 5.28L17.94 3.22L20.78 6.06L18.72 8.45L19.26 9.75L22.41 10.00L22.41 14.00L19.26 14.25L18.72 15.55L20.78 17.94L17.94 20.78L15.55 18.72L14.25 19.26L14.00 22.41L10.00 22.41L9.75 19.26L8.45 18.72L6.06 20.78L3.22 17.94L5.28 15.55L4.74 14.25L1.59 14.00L1.59 10.00L4.74 9.75L5.28 8.45L3.22 6.06L6.06 3.22L8.45 5.28ZM12 8.3a3.7 3.7 0 1 0 0 7.4a3.7 3.7 0 1 0 0-7.4Z"/></svg></button></div>
 </main>
 
 <main id="options" hidden>
-  <h1>Players</h1>
-  <div class="players" id="players"></div>
-  <p class="hint">empty rows are left out of the scoreboard</p>
-  <div class="rounds"><span>Rounds per Game</span>
-    <div class="stepper"><button id="less" aria-label="Fewer Rounds">−</button><output id="rounds"></output><button id="more" aria-label="More Rounds">+</button></div></div>
-  <footer><button class="primary" id="done">Done</button></footer>
+  <section class="playerPart">
+    <h1 data-t="players">Players</h1>
+    <div class="playerPanel" id="playerPanel">
+      <div class="players" id="players"></div>
+      <button class="roundBtn" id="addPlayer" aria-label="Add Player" data-ta="addPlayer"><svg class="i" width="22" height="22" aria-hidden="true"><use href="#i-plus"/></svg></button>
+    </div>
+  </section>
+  <section class="endPart" role="radiogroup" aria-labelledby="endTitle">
+    <h2 id="endTitle" data-t="endOfGame">End of Game</h2>
+    <div class="end"><button class="choice" id="endRounds" data-end="rounds" role="radio" aria-checked="true"><span class="circle"><svg class="i" width="17" height="17" aria-hidden="true"><use href="#i-check"/></svg></span><span data-t="roundsPerGame">Rounds per Game</span></button>
+      <div class="stepper"><button id="less" aria-label="Fewer Rounds" data-ta="fewer">−</button><output id="rounds"></output><button id="more" aria-label="More Rounds" data-ta="more">+</button></div></div>
+    <div class="end"><button class="choice" id="endTarget" data-end="target" role="radio" aria-checked="false"><span class="circle"><svg class="i" width="17" height="17" aria-hidden="true"><use href="#i-check"/></svg></span><span data-t="targetScore">Target Score</span></button>
+      <div class="stepper"><button id="lessTarget" aria-label="Lower Target Score" data-ta="lowerTarget">−</button><output id="target"></output><button id="moreTarget" aria-label="Higher Target Score" data-ta="higherTarget">+</button></div></div>
+    <footer><button class="primary" id="done" data-t="done">Done</button></footer>
+  </section>
 </main>
 
 <main id="board" hidden>
-  <div class="head"><div><p id="boardGame"></p><h1 id="boardTitle"></h1></div><span class="tag" id="boardBrutal">Brutal Mode</span></div>
+  <div class="head"><div><p id="boardGame"></p><h1 id="boardTitle"></h1></div><span class="tag" id="boardBrutal" data-t="brutalMode">Brutal Mode</span></div>
   <div class="boardWrap" id="boardWrap"></div>
   <footer>
-    <button class="icon" id="boardMenu" aria-label="Back"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-back"/></svg></button>
-    <button class="icon" id="deleteGame" aria-label="Delete Game"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-bin"/></svg></button><span class="gap" id="boardGap"></span>
-    <button class="primary" id="score1">Score</button>
-    <button class="icon primary" id="saveImage" aria-label="Save as Image"><svg class="i" width="27" height="27" aria-hidden="true"><use href="#i-image"/></svg></button>
-    <button class="icon primary" id="saveCsv" aria-label="Save as CSV"><svg class="i" width="31" height="31" aria-hidden="true"><use href="#i-csv"/></svg></button>
+    <button class="icon" id="boardMenu" aria-label="Back" data-ta="back"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-back"/></svg></button>
+    <button class="icon" id="deleteGame" aria-label="Delete Game" data-ta="deleteGame"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-bin"/></svg></button><span class="gap" id="boardGap"></span>
+    <button class="primary" id="score1" data-t="score">Score</button>
+    <button class="icon primary" id="saveImage" aria-label="Save as Image" data-ta="saveImage"><svg class="i" width="27" height="27" aria-hidden="true"><use href="#i-image"/></svg></button>
+    <button class="icon primary" id="saveCsv" aria-label="Save as CSV" data-ta="saveCsv"><svg class="i" width="31" height="31" aria-hidden="true"><use href="#i-csv"/></svg></button>
     <button class="icon primary" id="toArchive"></button>
     <button class="fit" id="newGame">New Game</button></footer>
 </main>
@@ -356,33 +407,33 @@ footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
   <h1 id="archiveTitle"></h1>
   <div class="boardWrap" id="archiveWrap"></div>
   <footer>
-    <button class="icon" id="archiveBack" aria-label="Back"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-back"/></svg></button>
-    <button class="fit" id="selectDone">Done</button>
+    <button class="icon" id="archiveBack" aria-label="Back" data-ta="back"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-back"/></svg></button>
+    <button class="fit" id="selectDone" data-t="done">Done</button>
     <button id="select"></button>
-    <button class="icon" id="deleteSelected" aria-label="Delete Selected"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-bin"/></svg></button>
-    <button class="icon" id="importGames" aria-label="Import"><svg class="i" width="26" height="26" aria-hidden="true"><use href="#i-import"/></svg></button>
-    <button class="icon" id="exportGames" aria-label="Export"><svg class="i" width="26" height="26" aria-hidden="true"><use href="#i-export"/></svg></button></footer>
+    <button class="icon" id="deleteSelected" aria-label="Delete Selected" data-ta="deleteSelected"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-bin"/></svg></button>
+    <button class="icon" id="importGames" aria-label="Import" data-ta="import"><svg class="i" width="26" height="26" aria-hidden="true"><use href="#i-import"/></svg></button>
+    <button class="icon" id="exportGames" aria-label="Export" data-ta="export"><svg class="i" width="26" height="26" aria-hidden="true"><use href="#i-export"/></svg></button></footer>
   <input type="file" id="file" hidden>
 </main>
 
 <div id="dialog" hidden><div role="alertdialog" aria-modal="true" aria-labelledby="dialogTitle" aria-describedby="dialogText">
   <h2 id="dialogTitle"></h2><p id="dialogText"></p><div id="dialogButtons"></div></div></div>
 
-<div id="picture" hidden><p>Press and Hold the Image to Save It</p><div><img alt="Scoreboard"></div><button id="pictureClose">Close</button></div>
+<div id="picture" hidden><p data-t="pressHold">Press and Hold the Image to Save It</p><div><img alt="Scoreboard" data-tl="scoreboard"></div><button id="pictureClose" data-t="close">Close</button></div>
 
 <main id="app" hidden>
-  <section class="result" aria-live="polite"><div id="entryTag" hidden></div><div id="brutalTag" hidden>Brutal Mode</div><div id="score">0</div><div id="sum"></div><button id="bust" aria-pressed="false" hidden>Bust</button></section>
+  <section class="result" aria-live="polite"><div id="entryTag" hidden></div><div id="brutalTag" data-t="brutalMode" hidden>Brutal Mode</div><div id="score">0</div><div id="sum"></div><button id="bust" aria-pressed="false" data-t="bust" hidden>Bust</button></section>
   <section class="cards">
     <div class="numbers" id="numbers"></div>
     <div class="mods" id="mods"></div>
   </section>
   <footer>
-    <button class="icon" id="back" aria-label="Back"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-back"/></svg></button>
-    <button id="cancel">Cancel</button><button class="icon" id="remove" aria-label="Delete"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-bin"/></svg></button>
-    <button id="clear">Clear All</button><button id="save">Save</button><button class="icon primary" id="next"></button></footer>
+    <button class="icon" id="back" aria-label="Back" data-ta="back"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-back"/></svg></button>
+    <button id="cancel" data-t="cancel">Cancel</button><button class="icon" id="remove" aria-label="Delete" data-ta="delete"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-bin"/></svg></button>
+    <button id="clear">Clear All</button><button id="save" data-t="save">Save</button><button class="icon primary" id="next"></button></footer>
 </main>
 <script>
-const VERSION=29; // raise this number with every upload
+const VERSION=34; // raise this number with every upload
 const CACHE='flip7-app';
 const $=id=>document.getElementById(id);
 /* Shows one label, but reserves the room of all of them */
@@ -392,6 +443,94 @@ function label(button,text,all){
   button.innerHTML='<span class="labels">'+all.map(t=>t===text?`<span>${t}</span>`:`<span aria-hidden="true">${t}</span>`).join('')+'</span>';
 }
 const icon=(name,size=24)=>`<svg class="i" width="${size}" height="${size}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+
+/* ---------- Languages ----------
+   Every text of the app, once per language. "langName" is the language's own name (shown in the language menu),
+   "locale" sets how dates and times are written. Entries with (n) and the like are filled in by the app. */
+const LANGS={
+  en:{
+    langName:'English',locale:'en-GB',
+    // start screen
+    chooseGame:'Choose Your Game',original:'The Original',withA:'With A',vengeance:'Vengeance',brutalMode:'Brutal Mode',
+    archive:'Archive',language:'Language',
+    // game names: on screens, in the CSV and in file names
+    flip7:'Flip 7',withAVengeance:'With A Vengeance',fullVengeance:'Flip 7 With A Vengeance',
+    fileFlip7:'Flip 7',fileVengeance:'Flip 7 Vengeance',fileArchive:'Flip 7 Archive',
+    // calculator or scoreboard
+    calculator:'Calculator',addUp:'Add Up One Hand',scoreboard:'Scoreboard',menu:'Menu',options:'Options',
+    playersRounds:(p,r)=>`${p} ${p===1?'Player':'Players'}, ${r} ${r===1?'Round':'Rounds'}`,playersTarget:(p,v)=>`${p} ${p===1?'Player':'Players'}, ${v} Points`,noPlayers:'No Players Yet',
+    // players
+    players:'Players',name:'Name',initials:'Initials',playerName:i=>`Player ${i} Name`,playerShort:i=>`Player ${i} Initials`,
+    playerDefault:i=>`Player ${i}`,removePlayer:i=>`Remove Player ${i}`,addPlayer:'Add Player',
+    endOfGame:'End of Game',roundsPerGame:'Rounds per Game',fewer:'Fewer Rounds',more:'More Rounds',
+    targetScore:'Target Score',lowerTarget:'Lower Target Score',higherTarget:'Higher Target Score',done:'Done',
+    // scoreboard
+    back:'Back',deleteGame:'Delete Game',score:'Score',saveImage:'Save as Image',saveCsv:'Save as CSV',
+    saveArchive:'Save to Archive',savedArchive:'Saved in Archive',newGame:'New Game',undo:'Undo',addPlayers:'Add Players',
+    roundOf:(r,n)=>`Round ${r} of ${n}`,round:r=>`Round ${r}`,addScoreFor:name=>`Add Score for ${name}`,totalsUpTo:r=>`Totals up to Round ${r}`,
+    empty:'Empty',total:'Total',rank:'Rank',tie:names=>`Tie: ${names}`,wins:name=>`${name} Wins!`,title:'Title',
+    storageFull:'Storage Full',notSaved:'The Game Could Not Be Saved',ok:'OK',
+    // archive
+    selectGames:'Select Games',selected:n=>`${n} ${n===1?'Game':'Games'} Selected`,select:'Select',selectAll:'Select All',deselectAll:'Deselect All',
+    noSaved:'No Saved Games Yet',tieShort:'Tie',points:v=>`${v} Points`,deleteRow:(title,date,time)=>`Delete ${title}, ${date}, ${time}`,
+    deleteSelected:'Delete Selected',import:'Import',export:'Export',
+    sure:'Are you sure ?',willDelete:n=>`${n} ${n===1?'Game':'Games'} Will Be Deleted`,no:'No',yes:'Yes',
+    cannotOpen:'Cannot Open This File',chooseFile:'Please Choose a .fl7 File',newer:'It Was Made with a Newer Version of This App',
+    noneAdded:'No Games Were Added',added:n=>`${n} ${n===1?'Game':'Games'} Added`,
+    already:n=>`${n} ${n===1?'Game':'Games'} Already in the Archive`,unreadable:n=>`${n} ${n===1?'Game':'Games'} Could Not Be Read`,
+    // image and CSV
+    pressHold:'Press and Hold the Image to Save It',close:'Close',game:'Game',date:'Date',time:'Time',roundWord:'Round',
+    // calculator
+    cancel:'Cancel',delete:'Delete',clearAll:'Clear All',save:'Save',bust:'Bust',tapCards:'Tap the Cards You Have',
+    zero:'The Zero: No Points Without Flip 7',minimum:'(Minimum 0)',bonus:'Flip 7 Bonus',bonusFull:'Flip 7! +15',
+    saveClose:'Save and Close',saveNext:'Save and Next Player',entry:(name,r)=>`${name} · Round ${r}`,
+    lucky:'Lucky',lucky13:'Lucky 13',number:n=>`Number ${n}`,times:'Times',dividedBy:'Divided by',plus:'Plus',minus:'Minus'
+  },
+  // German: still the English texts, to be translated
+  de:{
+    langName:'Deutsch',locale:'en-GB',
+    // start screen
+    chooseGame:'Choose Your Game',original:'The Original',withA:'With A',vengeance:'Vengeance',brutalMode:'Brutal Mode',
+    archive:'Archive',language:'Language',
+    // game names: on screens, in the CSV and in file names
+    flip7:'Flip 7',withAVengeance:'With A Vengeance',fullVengeance:'Flip 7 With A Vengeance',
+    fileFlip7:'Flip 7',fileVengeance:'Flip 7 Vengeance',fileArchive:'Flip 7 Archive',
+    // calculator or scoreboard
+    calculator:'Calculator',addUp:'Add Up One Hand',scoreboard:'Scoreboard',menu:'Menu',options:'Options',
+    playersRounds:(p,r)=>`${p} ${p===1?'Player':'Players'}, ${r} ${r===1?'Round':'Rounds'}`,playersTarget:(p,v)=>`${p} ${p===1?'Player':'Players'}, ${v} Points`,noPlayers:'No Players Yet',
+    // players
+    players:'Players',name:'Name',initials:'Initials',playerName:i=>`Player ${i} Name`,playerShort:i=>`Player ${i} Initials`,
+    playerDefault:i=>`Player ${i}`,removePlayer:i=>`Remove Player ${i}`,addPlayer:'Add Player',
+    endOfGame:'End of Game',roundsPerGame:'Rounds per Game',fewer:'Fewer Rounds',more:'More Rounds',
+    targetScore:'Target Score',lowerTarget:'Lower Target Score',higherTarget:'Higher Target Score',done:'Done',
+    // scoreboard
+    back:'Back',deleteGame:'Delete Game',score:'Score',saveImage:'Save as Image',saveCsv:'Save as CSV',
+    saveArchive:'Save to Archive',savedArchive:'Saved in Archive',newGame:'New Game',undo:'Undo',addPlayers:'Add Players',
+    roundOf:(r,n)=>`Round ${r} of ${n}`,round:r=>`Round ${r}`,addScoreFor:name=>`Add Score for ${name}`,totalsUpTo:r=>`Totals up to Round ${r}`,
+    empty:'Empty',total:'Total',rank:'Rank',tie:names=>`Tie: ${names}`,wins:name=>`${name} Wins!`,title:'Title',
+    storageFull:'Storage Full',notSaved:'The Game Could Not Be Saved',ok:'OK',
+    // archive
+    selectGames:'Select Games',selected:n=>`${n} ${n===1?'Game':'Games'} Selected`,select:'Select',selectAll:'Select All',deselectAll:'Deselect All',
+    noSaved:'No Saved Games Yet',tieShort:'Tie',points:v=>`${v} Points`,deleteRow:(title,date,time)=>`Delete ${title}, ${date}, ${time}`,
+    deleteSelected:'Delete Selected',import:'Import',export:'Export',
+    sure:'Are you sure ?',willDelete:n=>`${n} ${n===1?'Game':'Games'} Will Be Deleted`,no:'No',yes:'Yes',
+    cannotOpen:'Cannot Open This File',chooseFile:'Please Choose a .fl7 File',newer:'It Was Made with a Newer Version of This App',
+    noneAdded:'No Games Were Added',added:n=>`${n} ${n===1?'Game':'Games'} Added`,
+    already:n=>`${n} ${n===1?'Game':'Games'} Already in the Archive`,unreadable:n=>`${n} ${n===1?'Game':'Games'} Could Not Be Read`,
+    // image and CSV
+    pressHold:'Press and Hold the Image to Save It',close:'Close',game:'Game',date:'Date',time:'Time',roundWord:'Round',
+    // calculator
+    cancel:'Cancel',delete:'Delete',clearAll:'Clear All',save:'Save',bust:'Bust',tapCards:'Tap the Cards You Have',
+    zero:'The Zero: No Points Without Flip 7',minimum:'(Minimum 0)',bonus:'Flip 7 Bonus',bonusFull:'Flip 7! +15',
+    saveClose:'Save and Close',saveNext:'Save and Next Player',entry:(name,r)=>`${name} · Round ${r}`,
+    lucky:'Lucky',lucky13:'Lucky 13',number:n=>`Number ${n}`,times:'Times',dividedBy:'Divided by',plus:'Plus',minus:'Minus'
+  }
+};
+/* Languages that will come later: shown in the menu, but cannot be chosen yet */
+const SOON=[['fr','Français'],['it','Italiano'],['es','Español']];
+let lang='en';
+try{const l=localStorage.getItem('flip7-language');if(Object.hasOwn(LANGS,l))lang=l}catch(e){}
+let T=LANGS[lang]; // the texts of the chosen language
 
 /* ---------- The two games ---------- */
 const FLIP=7,BONUS=15;
@@ -430,12 +569,12 @@ let game=null,st=null,brutal=false;
 try{brutal=localStorage.getItem('vengeance-brutal')==='1'}catch(e){}
 
 /* ---------- Cards ---------- */
-const SIGN={x:['×','Times'],'/':['÷','Divided by'],'+':['+','Plus'],'-':['−','Minus']};
+const SIGN={x:['×','times'],'/':['÷','dividedBy'],'+':['+','plus'],'-':['−','minus']}; // symbol, and the text that reads it out
 const outlined=t=>`<i class="ol"><i aria-hidden="true">${t}</i><i>${t}</i></i>`;
 const striped=n=>`<span class="striped"><b>${n}</b><em>${n}</em></span>`;
 function numberCard(id){
   const n=valueOf(id),lucky=id==='L13',special=game==='vengeance'&&(lucky||id==='0');
-  return `<button class="card${lucky?' lucky':''}" data-n="${id}" style="--c:${special?'#ffd84a':COLORS[n]}" aria-label="${lucky?'Lucky 13':'Number '+n}">${special?striped(n):`<span>${outlined(n)}</span>`}${lucky?'<small>Lucky</small>':''}</button>`;
+  return `<button class="card${lucky?' lucky':''}" data-n="${id}" style="--c:${special?'#ffd84a':COLORS[n]}" aria-label="${lucky?T.lucky13:T.number(n)}">${special?striped(n):`<span>${outlined(n)}</span>`}${lucky?`<small>${T.lucky}</small>`:''}</button>`;
 }
 function build(){
   const g=GAMES[game];
@@ -443,29 +582,63 @@ function build(){
   document.querySelectorAll('.cards>.bonus').forEach(e=>e.remove());
   $('numbers').innerHTML=g.numbers.map(numberCard).join('')+(game==='flip7'?bonus:'');
   if(game==='vengeance')$('numbers').insertAdjacentHTML('afterend',bonus); // here the number cards fill the grid
-  $('mods').innerHTML=g.mods.map(m=>`<button class="card${m[1]==='2'&&'x/'.includes(m[0])?' x2':''}" data-m="${m}" aria-label="${SIGN[m[0]][1]} ${m.slice(1)}"><span><b>${outlined(SIGN[m[0]][0])}</b><b>${outlined(m.slice(1))}</b></span></button>`).join('');
+  $('mods').innerHTML=g.mods.map(m=>`<button class="card${m[1]==='2'&&'x/'.includes(m[0])?' x2':''}" data-m="${m}" aria-label="${T[SIGN[m[0]][1]]} ${m.slice(1)}"><span><b>${outlined(SIGN[m[0]][0])}</b><b>${outlined(m.slice(1))}</b></span></button>`).join('');
 }
 
 /* ---------- Options: players and rounds ---------- */
-const SLOTS=8,MAXROUNDS=100;
+const MAXPLAYERS=100,MAXROUNDS=100,TARGET=[10,1000,10],MAXLOG=1000; // target score: lowest, highest, step; MAXLOG: rounds an archived game may have
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const clean=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+/* players: [{id,name,short}], every row takes part. Each player keeps an id, so the scores stay with the player when rows are removed. */
 const options=load('flip7-options',{});
-options.players=Array.from({length:SLOTS},(_,i)=>({name:'',short:'',...((options.players||[])[i]||{})}));
+{
+  const str=v=>typeof v==='string'?v:'',list=Array.isArray(options.players)?options.players.filter(p=>p&&typeof p==='object'):[];
+  if(list.length&&list.every(p=>!p.id)){ // older versions: 8 fixed rows, empty ones not used; the id is the old row number + 1
+    options.players=list.map((p,i)=>({id:i+1,name:str(p.name),short:str(p.short)})).filter(p=>p.name.trim()||p.short.trim());
+    options.nextId=list.length+1;
+  }else options.players=list.filter(p=>Number.isInteger(p.id)&&p.id>0).map(p=>({id:p.id,name:str(p.name),short:str(p.short)})).slice(0,MAXPLAYERS);
+  if(!options.players.length&&!options.started)options.players=[1,2,3,4].map(id=>({id,name:'',short:''})); // a new app starts with 4 rows
+  options.started=true;
+  options.nextId=Math.max(Number(options.nextId)||1,...options.players.map(p=>p.id+1));
+}
 options.rounds=Math.min(MAXROUNDS,Math.max(1,Number(options.rounds)||10));
+options.target=Math.min(TARGET[1],Math.max(TARGET[0],Math.round((Number(options.target)||200)/TARGET[2])*TARGET[2]));
+options.end=options.end==='target'?'target':'rounds';
+const storeOptions=()=>store('flip7-options',options);
+storeOptions();
 const suggest=name=>Array.from(name.trim().replace(/\s/g,'')).slice(0,3).join('').toUpperCase();
-/* Only rows with a name or an abbreviation take part. "slot" is the row in the options. */
-const activePlayers=()=>options.players.map((p,slot)=>({slot,name:p.name.trim()||p.short.trim(),short:p.short.trim()||suggest(p.name)})).filter(p=>p.name);
+/* What an empty field stands for: "Player 3", and as initials the row number, or the start of the name */
+const shortFor=(p,i)=>p.name.trim()?suggest(p.name):String(i+1);
+/* All rows take part. "slot" is the player's id. */
+const activePlayers=()=>options.players.map((p,i)=>({slot:p.id,name:p.name.trim()||T.playerDefault(i+1),short:p.short.trim()||shortFor(p,i)}));
 
-$('players').innerHTML='<span></span><span>Name</span><span>Short</span>'+options.players.map((p,i)=>`<span>${i+1}</span>
-  <input data-i="${i}" data-f="name" maxlength="14" aria-label="Player ${i+1} Name" value="${clean(p.name)}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words" enterkeyhint="next">
-  <input class="short" data-i="${i}" data-f="short" maxlength="4" aria-label="Player ${i+1} Short Name" value="${clean(p.short)}" placeholder="${clean(suggest(p.name))}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters" enterkeyhint="next">`).join('');
+function drawPlayers(){
+  $('players').innerHTML=`<span class="colHead"></span><span class="colHead">${T.name}</span><span class="colHead">${T.initials}</span>`+options.players.map((p,i)=>`<button class="roundBtn" data-remove="${p.id}" aria-label="${T.removePlayer(i+1)}">${icon('minus',22)}</button>
+  <input data-i="${i}" data-f="name" maxlength="14" aria-label="${T.playerName(i+1)}" value="${clean(p.name)}" placeholder="${clean(T.playerDefault(i+1))}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words" enterkeyhint="next">
+  <input class="short" data-i="${i}" data-f="short" maxlength="4" aria-label="${T.playerShort(i+1)}" value="${clean(p.short)}" placeholder="${clean(shortFor(p,i))}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters" enterkeyhint="next">`).join('');
+  $('addPlayer').hidden=options.players.length>=MAXPLAYERS;
+}
+drawPlayers();
 $('players').addEventListener('input',e=>{
   const{i,f}=e.target.dataset,p=options.players[i];
   p[f]=f==='short'?e.target.value.toUpperCase():e.target.value;
-  if(f==='name')$('players').querySelector(`[data-i="${i}"][data-f=short]`).placeholder=suggest(p.name);
-  store('flip7-options',options);
+  if(f==='name')$('players').querySelector(`[data-i="${i}"][data-f=short]`).placeholder=shortFor(p,+i);
+  storeOptions();
+});
+/* Minus: removes the row, with two taps like the trash buttons */
+$('players').addEventListener('click',e=>{
+  const b=e.target.closest('[data-remove]');if(!b)return;
+  twoTaps(b,()=>{
+    const panel=$('playerPanel'),top=panel.scrollTop;
+    options.players=options.players.filter(p=>p.id!==+b.dataset.remove);storeOptions();drawPlayers();panel.scrollTop=top;
+  });
+});
+/* Plus: a new row at the end */
+$('addPlayer').addEventListener('click',()=>{
+  if(options.players.length>=MAXPLAYERS)return;
+  options.players.push({id:options.nextId++,name:'',short:''});storeOptions();drawPlayers();
+  const panel=$('playerPanel');panel.scrollTop=panel.scrollHeight;
 });
 $('players').addEventListener('change',e=>{if(e.target.dataset.f==='short')e.target.value=e.target.value.toUpperCase()});
 $('players').addEventListener('keydown',e=>{
@@ -475,39 +648,57 @@ $('players').addEventListener('keydown',e=>{
 });
 addEventListener('focusout',()=>{for(const ms of [50,400,900,1600])setTimeout(()=>{if(!typing()){scrollTo(0,0);fit()}},ms)}); // undo the shift caused by the keyboard
 const typing=()=>document.activeElement&&document.activeElement.tagName==='INPUT';
-function drawRounds(){$('rounds').textContent=options.rounds;$('less').disabled=options.rounds<=1;$('more').disabled=options.rounds>=MAXROUNDS}
-function stepRounds(d){
-  const v=Math.min(MAXROUNDS,Math.max(1,options.rounds+d));
-  if(v===options.rounds)return false;
-  options.rounds=v;drawRounds();store('flip7-options',options);return true;
+function drawRounds(){
+  $('rounds').textContent=options.rounds;$('less').disabled=options.rounds<=1;$('more').disabled=options.rounds>=MAXROUNDS;
+  $('target').textContent=options.target;$('lessTarget').disabled=options.target<=TARGET[0];$('moreTarget').disabled=options.target>=TARGET[1];
+  for(const b of document.querySelectorAll('.choice'))b.setAttribute('aria-checked',b.dataset.end===options.end);
 }
+/* Using a stepper also chooses its option */
+function choose(end){if(options.end!==end){options.end=end;drawRounds();storeOptions()}}
+function stepRounds(d,key){
+  const target=key==='target',[lo,hi]=target?TARGET:[1,MAXROUNDS];
+  choose(target?'target':'rounds');
+  const v=Math.min(hi,Math.max(lo,options[key]+d*(target?TARGET[2]:1)));
+  if(v===options[key])return false;
+  options[key]=v;drawRounds();storeOptions();return true;
+}
+for(const b of document.querySelectorAll('.choice'))b.addEventListener('click',()=>choose(b.dataset.end));
 /* Hold a button: the first repeat comes after 400 ms, then faster and faster up to 30 steps per second */
 let holdTimer=0,byPointer=false;
 const stopHold=()=>{clearTimeout(holdTimer);holdTimer=0};
-for(const[id,d]of[['less',-1],['more',1]]){
+for(const[id,d,key]of[['less',-1,'rounds'],['more',1,'rounds'],['lessTarget',-1,'target'],['moreTarget',1,'target']]){
   $(id).addEventListener('pointerdown',e=>{
     if(e.button)return;
-    stopHold();byPointer=true;stepRounds(d);
+    stopHold();byPointer=true;stepRounds(d,key);
     let wait=220;
-    const repeat=()=>{if(!stepRounds(d))return stopHold();wait=Math.max(33,wait*.86);holdTimer=setTimeout(repeat,wait)};
+    const repeat=()=>{if(!stepRounds(d,key))return stopHold();wait=Math.max(33,wait*.86);holdTimer=setTimeout(repeat,wait)};
     holdTimer=setTimeout(repeat,400);
   });
   $(id).addEventListener('pointerleave',stopHold);
-  $(id).addEventListener('click',()=>{if(!byPointer)stepRounds(d);byPointer=false}); // keyboard and VoiceOver
+  $(id).addEventListener('click',()=>{if(!byPointer)stepRounds(d,key);byPointer=false}); // keyboard and VoiceOver
 }
 for(const t of ['pointerup','pointercancel','blur'])addEventListener(t,stopHold);
 document.addEventListener('visibilitychange',stopHold);
 drawRounds();
 
-/* ---------- Scoreboard (one per game). An entry stores the cards: {n:[numbers],m:[modifiers]} ---------- */
+/* ---------- Scoreboard (one per game). An entry stores the cards: {n:[numbers],m:[modifiers]}.
+   entries: {player id: [one entry per round]}; older versions kept a list by row (row + 1 = id). ---------- */
 const boards={};
 for(const name of Object.keys(GAMES)){
-  const b=load('flip7-board-'+name,{}),ok=e=>e&&Array.isArray(e)?e:[];
-  const tidy=t=>t?Array.from({length:SLOTS},(_,i)=>ok(t[i])):null;
+  const b=load('flip7-board-'+name,{});
+  const tidy=t=>{
+    if(!t||typeof t!=='object')return null;
+    const o={};
+    if(Array.isArray(t))t.forEach((e,i)=>{if(Array.isArray(e)&&e.length)o[i+1]=e});
+    else for(const[k,e]of Object.entries(t))if(Array.isArray(e)&&/^\d+$/.test(k))o[k]=e;
+    return o;
+  };
   // archivedId: the archive entry this game was saved as; title: only if edited; last...: the previous game, for "Undo"
-  boards[name]={entries:tidy(b.entries||[]),last:tidy(b.last),archivedId:b.archivedId||null,lastId:b.lastId||null,title:String(b.title||''),lastTitle:String(b.lastTitle||'')};
+  boards[name]={entries:tidy(b.entries)||{},last:tidy(b.last),archivedId:b.archivedId||null,lastId:b.lastId||null,title:String(b.title||''),lastTitle:String(b.lastTitle||'')};
 }
 const saveBoard=()=>store('flip7-board-'+game,boards[game]);
+/* Has anyone on the list a score in this game? */
+const started=b=>options.players.some(p=>(b.entries[p.id]||[]).some(Boolean));
 const signed=v=>v>0?'+'+v:v<0?'−'+-v:'–';
 const signedHtml=v=>v?`<span class="value${Math.abs(v)>99?' long':''}"><i class="sign">${v>0?'+':'−'}</i>${Math.abs(v)}</span>`:'–';
 const minus=v=>String(v).replace('-','−');
@@ -524,17 +715,27 @@ sortArchive();
 function storeArchive(){try{localStorage.setItem('flip7-archive',JSON.stringify(archive));return true}catch(e){return false}}
 let viewing=null; // the archived game on screen, or null for the running game
 const brutalNow=()=>viewing?viewing.brutal:brutal&&game==='vengeance';
-const gameTitle=name=>name==='vengeance'?'With A Vengeance':'Flip 7';
-const dateOf=t=>new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric'}).format(t);
-const timeOf=t=>new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit'}).format(t);
+const gameTitle=name=>name==='vengeance'?T.withAVengeance:T.flip7;
+const dateOf=t=>new Intl.DateTimeFormat(T.locale,{day:'numeric',month:'short',year:'numeric'}).format(t);
+const timeOf=t=>new Intl.DateTimeFormat(T.locale,{hour:'2-digit',minute:'2-digit'}).format(t);
 
 /* Everything a scoreboard shows, for the running game as well as for an archived one */
 function sheet(a=viewing){
   const ps=a?a.players.map((p,i)=>({...p,slot:i,entries:a.entries[i]||[]}))
-    :activePlayers().map(p=>({...p,entries:boards[game].entries[p.slot]}));
+    :activePlayers().map(p=>({...p,entries:boards[game].entries[p.slot]||[]}));
   const name=a?a.game:game,hard=a?a.brutal:brutalNow();
-  // all planned rounds, and never fewer than already played
-  const rounds=a?a.rounds:Math.max(options.rounds,...ps.map(p=>p.entries.reduce((x,e,i)=>e?i+1:x,0)));
+  const target=a?a.target:options.end==='target'?options.target:undefined;
+  const played=Math.max(0,...ps.map(p=>p.entries.reduce((x,e,i)=>e?i+1:x,0)));
+  let rounds;
+  if(a)rounds=a.rounds;
+  else if(!target)rounds=Math.max(options.rounds,played); // all planned rounds, and never fewer than already played
+  else{ // the rounds played so far, and one more while nobody has won
+    const value=(p,i)=>calculate(name,p.entries[i].n,p.entries[i].m,hard).total;
+    const complete=played>0&&ps.every(p=>Array.from({length:played},(_,i)=>p.entries[i]).every(Boolean));
+    const totals=ps.map(p=>Array.from({length:played},(_,i)=>p.entries[i]?value(p,i):0).reduce((x,v)=>x+v,0)),best=Math.max(...totals);
+    const won=complete&&best>=target&&totals.filter(v=>v===best).length===1;
+    rounds=Math.min(MAXLOG,complete&&!won?played+1:Math.max(1,played));
+  }
   for(const p of ps){
     p.flips=Array.from({length:rounds},(_,i)=>!!p.entries[i]&&p.entries[i].n.length===FLIP);
     p.values=Array.from({length:rounds},(_,i)=>p.entries[i]?calculate(name,p.entries[i].n,p.entries[i].m,hard).total:null);
@@ -543,13 +744,13 @@ function sheet(a=viewing){
   }
   const open=ps.map(p=>p.next).filter(i=>i>=0),now=open.length?Math.min(...open):-1;
   const best=Math.max(...ps.map(p=>p.total)),winners=ps.length&&now<0?ps.filter(p=>p.total===best):[];
-  const result=!winners.length?'':winners.length>1?'Tie: '+winners.map(p=>p.short).join(' & '):winners[0].name+' Wins!';
+  const result=!winners.length?'':winners.length>1?T.tie(winners.map(p=>p.short).join(' & ')):T.wins(winners[0].name);
   const own=(a?a.title:boards[name].title)||'';
   const latest=Math.max(-1,...ps.map(p=>p.values.reduce((x,v,i)=>v===null?x:i,-1))); // last round with at least one value
-  return{ps,rounds,now,latest,winners,result,title:own||result,game:name,brutal:hard};
+  return{ps,rounds,now,latest,winners,result,title:own||result,game:name,brutal:hard,target};
 }
 /* The finished game in the form it is archived */
-const record=d=>({game:d.game,brutal:d.brutal,rounds:d.rounds,players:d.ps.map(p=>({name:p.name,short:p.short})),entries:d.ps.map(p=>p.entries.slice(0,d.rounds))});
+const record=d=>({game:d.game,brutal:d.brutal,rounds:d.rounds,...(d.target?{target:d.target}:{}),players:d.ps.map(p=>({name:p.name,short:p.short})),entries:d.ps.map(p=>p.entries.slice(0,d.rounds))});
 const isArchived=d=>{
   const a=archive.find(a=>a.id===boards[game].archivedId);if(!a)return false;
   const{id,time,title,...rest}=a;return JSON.stringify(rest)===JSON.stringify(record(d));
@@ -557,6 +758,12 @@ const isArchived=d=>{
 
 let boardPos=null; // where the board was scrolled to when a field was opened
 let picked=null; // the round selected by its number, or null
+/* The narrowest a player column may be: four of the widest letters in the name row, plus a little room */
+let widest=0;
+function minColumn(){
+  if(!widest){const x=document.createElement('canvas').getContext('2d');x.font='800 16px ui-rounded,"SF Pro Rounded",system-ui,sans-serif';widest=Math.max(...['W','M'].map(c=>x.measureText(c.repeat(4)).width))}
+  return Math.max(54,Math.ceil(widest)+12);
+}
 function drawBoard(follow=true){
   const d=sheet(),{ps,rounds:n,now,latest,winners}=d,wrap=$('boardWrap'),b=viewing?null:boards[game],done=winners.length>0;
   if(picked!==null&&picked>latest)picked=null;
@@ -571,34 +778,36 @@ function drawBoard(follow=true){
   $('toArchive').hidden=!done||!!viewing;
   $('newGame').hidden=!!viewing;
   if(b){
-    const started=b.entries.some(e=>e.some(Boolean)),saved=done&&isArchived(d);
-    label($('newGame'),!started&&b.last?'Undo':'New Game',['New Game','Undo']);
-    $('newGame').disabled=!started&&!b.last;
+    const going=started(b),saved=done&&isArchived(d);
+    label($('newGame'),!going&&b.last?T.undo:T.newGame,[T.newGame,T.undo]);
+    $('newGame').disabled=!going&&!b.last;
     $('toArchive').innerHTML=icon(saved?'check':'box',26);
-    $('toArchive').setAttribute('aria-label',saved?'Saved in Archive':'Save to Archive');
+    $('toArchive').setAttribute('aria-label',saved?T.savedArchive:T.saveArchive);
     $('toArchive').disabled=saved;
   }
   $('boardTitle').classList.remove('editing');
   if(!ps.length){
-    $('boardTitle').textContent='Scoreboard';
-    wrap.innerHTML='<div class="empty">No Players Yet<button id="addPlayers">Add Players</button></div>';
+    $('boardTitle').textContent=T.scoreboard;
+    wrap.innerHTML=`<div class="empty">${T.noPlayers}<button id="addPlayers">${T.addPlayers}</button></div>`;
     $('addPlayers').addEventListener('click',()=>go('options',game));
     return;
   }
   if(done)$('boardTitle').innerHTML=clean(d.title)+icon('pen',18);
-  else $('boardTitle').textContent=`Round ${now+1} of ${n}`;
-  let h='<div class="scroll"><table><thead><tr><th class="corner"></th>'+ps.map(p=>`<th><button data-slot="${p.slot}" aria-label="${viewing?'':'Add Score for '}${clean(p.name)}">${clean(p.short)}</button></th>`).join('')+'</tr></thead><tbody>';
-  for(let i=0;i<n;i++)h+=`<tr class="${i===now?'now':''}"><th><button data-pick="${i}" aria-pressed="false" aria-label="Totals up to Round ${i+1}"${i>reach?' disabled':''}>${i+1}</button></th>`+ps.map(p=>{
+  else $('boardTitle').textContent=d.target?T.round(now+1):T.roundOf(now+1,n);
+  let h='<div class="scroll"><table><thead><tr><th class="corner"></th>'+ps.map(p=>`<th><button data-slot="${p.slot}" aria-label="${viewing?clean(p.name):T.addScoreFor(clean(p.name))}">${clean(p.short)}</button></th>`).join('')+'</tr></thead><tbody>';
+  for(let i=0;i<n;i++)h+=`<tr class="${i===now?'now':''}"><th><button data-pick="${i}" aria-pressed="false" aria-label="${T.totalsUpTo(i+1)}"${i>reach?' disabled':''}>${i+1}</button></th>`+ps.map(p=>{
     const v=p.values[i];
-    return `<td><button data-slot="${p.slot}" data-round="${i}" aria-label="${clean(p.name)}, Round ${i+1}, ${v===null?'Empty':v}${p.flips[i]?', Flip 7':''}"${p.flips[i]?' class="flip"':v<0?' class="neg"':v===0?' class="nil"':''}>${v===null?'':signedHtml(v)}</button></td>`}).join('')+'</tr>';
-  h+='</tbody><tfoot><tr><th>Total</th>'+ps.map(()=>'<td></td>').join('')+'</tr>'+(done&&ps.length>1?'<tr class="rank"><th>Rank</th>'+ps.map(()=>'<td></td>').join('')+'</tr>':'')+'</tfoot></table></div>';
+    return `<td><button data-slot="${p.slot}" data-round="${i}" aria-label="${clean(p.name)}, ${T.round(i+1)}, ${v===null?T.empty:v}${p.flips[i]?', '+T.flip7:''}"${p.flips[i]?' class="flip"':v<0?' class="neg"':v===0?' class="nil"':''}>${v===null?'':signedHtml(v)}</button></td>`}).join('')+'</tr>';
+  h+=`</tbody><tfoot><tr><th>${T.total}</th>`+ps.map(()=>'<td></td>').join('')+'</tr>'+(done&&ps.length>1?`<tr class="rank"><th>${T.rank}</th>`+ps.map(()=>'<td></td>').join('')+'</tr>':'')+'</tfoot></table></div>';
   wrap.innerHTML=h;
   drawTotals(d);
   const sc=wrap.querySelector('.scroll');
-  // If not all players fit, cut off the last visible column, as a hint that there is more to the right
-  const space=wrap.clientWidth-45;
-  if(ps.length*54>space)sc.style.setProperty('--col',space/(Math.floor(space/54-.45)+.45)+'px');
-  sc.classList.toggle('narrow',Math.max(54,space/ps.length)<62); // three digits and a sign need a little less size then
+  // All player columns have the same width, wide enough for the widest possible initials.
+  // If not all players fit, cut off the last visible column, as a hint that there is more to the right.
+  const space=wrap.clientWidth-46,least=minColumn();
+  const col=ps.length*least>space?space/(Math.floor(space/least-.45)+.45):space/ps.length;
+  sc.style.setProperty('--col',col+'px');
+  sc.classList.toggle('narrow',col<62); // three digits and a sign need a little less size then
   if(boardPos)[sc.scrollLeft,sc.scrollTop]=boardPos;
   boardPos=null;
   const row=sc.querySelector('.now'); // keep the current round in view
@@ -640,8 +849,8 @@ $('score1').addEventListener('click',()=>{
 });
 $('newGame').addEventListener('click',()=>{
   const b=boards[game];
-  if(b.entries.some(e=>e.some(Boolean))){
-    Object.assign(b,{last:b.entries,lastId:b.archivedId,lastTitle:b.title,entries:Array.from({length:SLOTS},()=>[]),archivedId:null,title:''});
+  if(started(b)){
+    Object.assign(b,{last:b.entries,lastId:b.archivedId,lastTitle:b.title,entries:{},archivedId:null,title:''});
   }else if(b.last)Object.assign(b,{entries:b.last,archivedId:b.lastId,title:b.lastTitle,last:null,lastId:null,lastTitle:''});
   picked=null;saveBoard();drawBoard();
 });
@@ -650,7 +859,7 @@ $('toArchive').addEventListener('click',()=>{
   if(!d.winners.length)return;
   // saving a corrected game again replaces its earlier copy
   archive=[{id:time,time,title:b.title,...record(d)},...archive.filter(a=>a.id!==b.archivedId)];
-  if(!storeArchive()){archive=before;message('Storage Full','The Game Could Not Be Saved');return}
+  if(!storeArchive()){archive=before;message(T.storageFull,T.notSaved);return}
   b.archivedId=time;saveBoard();boardPos=scrollPos();drawBoard();
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 });
@@ -673,7 +882,7 @@ $('boardTitle').addEventListener('click',()=>{
   const h=$('boardTitle'),d=sheet();
   if(!d.winners.length||h.classList.contains('editing'))return;
   h.classList.add('editing');
-  h.innerHTML=`<input maxlength="${TITLE}" aria-label="Title" placeholder="${clean(d.result)}" value="${clean(d.title)}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words" enterkeyhint="done">`;
+  h.innerHTML=`<input maxlength="${TITLE}" aria-label="${T.title}" placeholder="${clean(d.result)}" value="${clean(d.title)}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words" enterkeyhint="done">`;
   const input=h.firstChild,ofGame=game,ofView=viewing;
   let open=true;
   const close=keep=>{
@@ -693,25 +902,24 @@ function dialog(title,text,buttons){
   [...$('dialogButtons').children].forEach((e,i)=>e.addEventListener('click',()=>{$('dialog').hidden=true;if(buttons[i].action)buttons[i].action()}));
   $('dialog').hidden=false;
 }
-const message=(title,text='')=>dialog(title,text,[{label:'OK'}]);
+const message=(title,text='')=>dialog(title,text,[{label:T.ok}]);
 
 /* ---------- List of archived games ---------- */
-const games=n=>n+(n===1?' Game':' Games');
 let archivePos=0,selecting=false;
 const chosen=new Set(); // ids of the selected games
 function drawArchive(){
   const list=$('archiveWrap');
   if(!archive.length)selecting=false;
-  $('archiveTitle').textContent=!selecting?'Archive':chosen.size?games(chosen.size)+' Selected':'Select Games';
+  $('archiveTitle').textContent=!selecting?T.archive:chosen.size?T.selected(chosen.size):T.selectGames;
   $('archiveBack').hidden=$('importGames').hidden=selecting;
   $('selectDone').hidden=$('deleteSelected').hidden=!selecting;
-  label($('select'),!selecting?'Select':chosen.size===archive.length?'Deselect All':'Select All',['Select','Select All','Deselect All']);
+  label($('select'),!selecting?T.select:chosen.size===archive.length?T.deselectAll:T.selectAll,[T.select,T.selectAll,T.deselectAll]);
   $('select').disabled=!archive.length;
   $('deleteSelected').disabled=!chosen.size;
   $('exportGames').disabled=selecting?!chosen.size:!archive.length;
   $('exportGames').classList.toggle('primary',selecting&&chosen.size>0);
   list.classList.toggle('selecting',selecting);
-  if(!archive.length){list.innerHTML='<div class="empty">No Saved Games Yet</div>';return}
+  if(!archive.length){list.innerHTML=`<div class="empty">${T.noSaved}</div>`;return}
   let h='<div class="scroll">',day='';
   for(const a of archive){
     const d=sheet(a),tie=d.winners.length>1,date=dateOf(a.time),on=chosen.has(a.id);
@@ -719,9 +927,9 @@ function drawArchive(){
     h+=`<div class="gameRow"><button class="openGame" data-id="${a.id}"${selecting?` role="checkbox" aria-checked="${on}"`:''}>`
       +(selecting?`<span class="circle">${icon('check',17)}</span>`:'')
       +`<span><span class="name">${clean(d.title)}</span><small>${timeOf(a.time)}</small></span>`
-      +`<span>${a.game==='vengeance'?'Vengeance':'Flip 7'}${a.brutal?'<small class="brutal">Brutal Mode</small>':''}</span>`
-      +`<span class="won"><b>${tie?'Tie':clean(d.winners[0].name)}</b><small>${tie?clean(d.winners.map(p=>p.short).join(' & ')):minus(d.winners[0].total)+' Points'}</small></span></button>`
-      +(selecting?'':`<button class="binGame" data-id="${a.id}" aria-label="Delete ${clean(d.title)}, ${date}, ${timeOf(a.time)}">${icon('bin',22)}</button>`)+'</div>';
+      +`<span>${a.game==='vengeance'?T.vengeance:T.flip7}${a.brutal?`<small class="brutal">${T.brutalMode}</small>`:''}</span>`
+      +`<span class="won"><b>${tie?T.tieShort:clean(d.winners[0].name)}</b><small>${tie?clean(d.winners.map(p=>p.short).join(' & ')):T.points(minus(d.winners[0].total))}</small></span></button>`
+      +(selecting?'':`<button class="binGame" data-id="${a.id}" aria-label="${T.deleteRow(clean(d.title),date,timeOf(a.time))}">${icon('bin',22)}</button>`)+'</div>';
   }
   list.innerHTML=h+'</div></div>';
   list.querySelector('.scroll').scrollTop=archivePos;
@@ -748,12 +956,27 @@ $('select').addEventListener('click',()=>{
 });
 $('selectDone').addEventListener('click',()=>setSelecting(false));
 /* The question appears in the middle, so that the finger has to move to another place */
-$('deleteSelected').addEventListener('click',()=>dialog('Are you sure ?',games(chosen.size)+' Will Be Deleted',[{label:'No'},{label:'Yes',red:true,action(){
+$('deleteSelected').addEventListener('click',()=>dialog(T.sure,T.willDelete(chosen.size),[{label:T.no},{label:T.yes,red:true,action(){
   keepPos();removeGames(a=>!chosen.has(a.id));chosen.clear();selecting=false;drawArchive();
 }}]));
 $('deleteGame').addEventListener('click',()=>twoTaps($('deleteGame'),()=>{const id=viewing.id;removeGames(a=>a.id!==id);go('archive',null)}));
 $('archiveBack').addEventListener('click',()=>go('start',null));
 $('openArchive').addEventListener('click',()=>{archivePos=0;go('archive',null)});
+
+/* ---------- Language button: shown at app start; leaving the menu hides it.
+   A tap on the empty background below the game buttons fades it in or out. ---------- */
+function showLanguage(on,animate=true){
+  const start=$('start');
+  if(!animate){start.classList.add('instant');void start.offsetWidth}
+  start.classList.toggle('langOn',on);
+  $('language').inert=!on;
+  if(!animate){void start.offsetWidth;start.classList.remove('instant')}
+}
+document.addEventListener('click',e=>{ // the whole screen, side margins on the iPad included
+  if(view!=='start'||e.target.closest('button,input,#dialog,#picture'))return;
+  const games=[...$('start').querySelectorAll('.slot,.game')].map(g=>g.getBoundingClientRect().bottom);
+  if(e.clientY>Math.max(...games))showLanguage(!$('start').classList.contains('langOn'));
+});
 
 /* ---------- .fl7 files: exchange archived games ----------
    {"app":"Flip 7 Score","format":1,"games":[...]}, each game as it is stored in the archive */
@@ -761,7 +984,7 @@ const FORMAT=1;
 $('exportGames').addEventListener('click',()=>{
   if(!selecting)return setSelecting(true,true); // starts with all games selected
   const list=archive.filter(a=>chosen.has(a.id));if(!list.length)return;
-  const name=list.length===1?fileName(list[0].game,list[0].time):`Flip 7 Archive ${stamp(Date.now())}`;
+  const name=list.length===1?fileName(list[0].game,list[0].time):`${T.fileArchive} ${stamp(Date.now())}`;
   shareFile(new File([JSON.stringify({app:'Flip 7 Score',format:FORMAT,games:list})],name+'.fl7',{type:'application/octet-stream'}),()=>{if(selecting)setSelecting(false)});
 });
 /* iPhones may grey out files with an unknown extension if the picker filters by type, so it shows all files and the content is checked here */
@@ -770,8 +993,8 @@ $('file').addEventListener('change',async()=>{
   const file=$('file').files[0];if(!file)return;
   let data=null;
   try{if(file.size<2e7)data=JSON.parse(await file.text())}catch(e){}
-  if(!data||data.app!=='Flip 7 Score'||!Array.isArray(data.games))return message('Cannot Open This File','Please Choose a .fl7 File');
-  if(data.format>FORMAT)return message('Cannot Open This File','It Was Made with a Newer Version of This App');
+  if(!data||data.app!=='Flip 7 Score'||!Array.isArray(data.games))return message(T.cannotOpen,T.chooseFile);
+  if(data.format>FORMAT)return message(T.cannotOpen,T.newer);
   const before=archive,same=a=>{const{id,title,...rest}=a;return JSON.stringify(rest)};
   const known=new Set(archive.map(same)),ids=new Set(archive.map(a=>a.id)),added=[];
   let double=0,broken=0;
@@ -783,16 +1006,16 @@ $('file').addEventListener('change',async()=>{
     ids.add(a.id);known.add(same(a));added.push(a);
   }
   archive=[...archive,...added];sortArchive();
-  if(added.length&&!storeArchive()){archive=before;return message('Storage Full','No Games Were Added')}
+  if(added.length&&!storeArchive()){archive=before;return message(T.storageFull,T.noneAdded)}
   archivePos=0;if(view==='archive')drawArchive();
-  message(games(added.length)+' Added',[double&&games(double)+' Already in the Archive',broken&&games(broken)+' Could Not Be Read'].filter(Boolean).join(', '));
+  message(T.added(added.length),[double&&T.already(double),broken&&T.unreadable(broken)].filter(Boolean).join(', '));
 });
 /* Takes over only what belongs to a finished game. The file comes from outside, so nothing in it is trusted. */
 function checkGame(a){
   try{
     const g=GAMES[Object.hasOwn(GAMES,a.game)?a.game:''],time=Math.round(Number(a.time)),rounds=Number(a.rounds);
-    if(!g||!(time>0&&time<8e15)||!Number.isInteger(rounds)||rounds<1||rounds>MAXROUNDS)return null;
-    if(!Array.isArray(a.players)||!a.players.length||a.players.length>SLOTS||!Array.isArray(a.entries)||a.entries.length!==a.players.length)return null;
+    if(!g||!(time>0&&time<8e15)||!Number.isInteger(rounds)||rounds<1||rounds>MAXLOG)return null;
+    if(!Array.isArray(a.players)||!a.players.length||a.players.length>MAXPLAYERS||!Array.isArray(a.entries)||a.entries.length!==a.players.length)return null;
     const str=(v,n)=>typeof v==='string'?Array.from(v.trim()).slice(0,n).join(''):'';
     const players=a.players.map(p=>({name:str(p.name,14)||str(p.short,4),short:str(p.short,4)||suggest(str(p.name,14))}));
     if(players.some(p=>!p.name))return null;
@@ -804,7 +1027,8 @@ function checkGame(a){
         return{n,m:[...e.m]};
       });
     });
-    return{id:time,time,title:str(a.title,TITLE),game:a.game,brutal:a.game==='vengeance'&&a.brutal===true,rounds,players,entries};
+    const target=Number.isInteger(a.target)&&a.target>0&&a.target<1e6?{target:a.target}:{};
+    return{id:time,time,title:str(a.title,TITLE),game:a.game,brutal:a.game==='vengeance'&&a.brutal===true,rounds,...target,players,entries};
   }catch(e){return null}
 }
 
@@ -820,10 +1044,10 @@ document.addEventListener('pointerdown',e=>{if(armed&&!armed.contains(e.target))
 /* ---------- Image of the whole scoreboard ---------- */
 function drawImage(d,time){
   const css=getComputedStyle(document.documentElement),c=n=>css.getPropertyValue('--'+n).trim();
-  const M=22,HEAD=100,FIRST=52,ROW=40,TOP=46,SUM=52,RANK=d.ps.length>1?40:0,col=Math.max(64,(400-FIRST)/d.ps.length);
+  const M=22,HEAD=100,FIRST=52,ROW=40,TOP=46,SUM=52,RANK=d.ps.length>1?40:0,col=Math.max(64,minColumn(),(400-FIRST)/d.ps.length);
   const tw=FIRST+col*d.ps.length,th=TOP+ROW*d.rounds+SUM+RANK,w=tw+2*M,h=HEAD+th+M;
   // as sharp as possible within the size that iPhones can handle
-  const scale=Math.min(3,Math.sqrt(16e6/(w*h)),8000/h);
+  const scale=Math.min(3,Math.sqrt(16e6/(w*h)),8000/h,8000/w);
   const cv=document.createElement('canvas');cv.width=Math.floor(w*scale);cv.height=Math.floor(h*scale);
   const x=cv.getContext('2d');x.scale(scale,scale);
   const font=(size,weight)=>x.font=`${weight} ${size}px ui-rounded,"SF Pro Rounded",system-ui,sans-serif`;
@@ -840,8 +1064,8 @@ function drawImage(d,time){
   text(`${dateOf(time)}, ${timeOf(time)}`,w-M,30,c('soft'),'right');
   let room=tw;
   if(d.brutal){
-    font(13,700);const bw=x.measureText('Brutal Mode').width+22;room-=bw+12;
-    x.fillStyle='#f0443f';x.beginPath();round(x,w-M-bw,50,bw,28,14);x.fill();text('Brutal Mode',w-M-bw/2,64.500,'#fff6df');
+    font(13,700);const bw=x.measureText(T.brutalMode).width+22;room-=bw+12;
+    x.fillStyle='#f0443f';x.beginPath();round(x,w-M-bw,50,bw,28,14);x.fill();text(T.brutalMode,w-M-bw/2,64.500,'#fff6df');
   }
   let size=26;font(size,800);
   while(size>14&&x.measureText(d.title).width>room)font(--size,800); // long titles get smaller
@@ -867,12 +1091,12 @@ function drawImage(d,time){
     });
   }
   const y=th-RANK-SUM/2+1,place=ranks(d.ps.map(p=>p.total));
-  font(13,600);text('Total',FIRST/2,y,c('cream'));
+  font(13,600);text(T.total,FIRST/2,y,c('cream'));
   d.ps.forEach((p,i)=>{
     const color=d.winners.includes(p)?c('gold'):c('cream');
     if(p.total<0)value(p.total,mid(i),y,21,800,color);else{font(21,800);text(p.total,mid(i),y,color)}
   });
-  if(RANK){font(13,600);text('Rank',FIRST/2,th-RANK/2,c('cream'))}
+  if(RANK){font(13,600);text(T.rank,FIRST/2,th-RANK/2,c('cream'))}
   if(RANK)font(16,700),d.ps.forEach((p,i)=>text(ROMAN[place[i]-1],mid(i),th-RANK/2,d.winners.includes(p)?c('gold'):c('cream')));
   x.restore();
   return cv;
@@ -881,7 +1105,7 @@ function round(x,l,t,w,h,r){x.moveTo(l+r,t);x.arcTo(l+w,t,l+w,t+h,r);x.arcTo(l+w
 const two=n=>String(n).padStart(2,'0');
 const isoDate=t=>{const d=new Date(t);return `${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}`};
 const stamp=t=>{const d=new Date(t);return `${isoDate(t)} ${two(d.getHours())}.${two(d.getMinutes())}`};
-const fileName=(name,t)=>`${name==='vengeance'?'Flip 7 Vengeance':'Flip 7'} ${stamp(t)}`;
+const fileName=(name,t)=>`${name==='vengeance'?T.fileVengeance:T.fileFlip7} ${stamp(t)}`;
 /* Opens the share sheet ("Save Image", "Save to Files", messages ...). Must run directly in the tap, so nothing before it may wait. */
 function shareFile(file,done=()=>{},failed=()=>download(file)){
   if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).then(done).catch(e=>{if(e.name!=='AbortError')failed()});
@@ -910,9 +1134,9 @@ function makeCsv(d,time){
     if(/^[=+\-@\t]/.test(v))v="'"+v; // never let a name or title be read as a formula
     return /[";\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
   };
-  const rows=[['Title',d.title],['Game',d.game==='vengeance'?'Flip 7 With A Vengeance':'Flip 7'],['Brutal Mode',d.brutal?'Yes':'No'],
-    ['Date',isoDate(time)],['Time',timeOf(time)],[],
-    ['Round',...d.ps.map(p=>p.name)],...Array.from({length:d.rounds},(_,i)=>[i+1,...d.ps.map(p=>p.values[i])]),['Total',...d.ps.map(p=>p.total)],...(d.ps.length>1?[['Rank',...ranks(d.ps.map(p=>p.total))]]:[])];
+  const rows=[[T.title,d.title],[T.game,d.game==='vengeance'?T.fullVengeance:T.flip7],[T.brutalMode,d.brutal?T.yes:T.no],
+    [T.date,isoDate(time)],[T.time,timeOf(time)],[],
+    [T.roundWord,...d.ps.map(p=>p.name)],...Array.from({length:d.rounds},(_,i)=>[i+1,...d.ps.map(p=>p.values[i])]),[T.total,...d.ps.map(p=>p.total)],...(d.ps.length>1?[[T.rank,...ranks(d.ps.map(p=>p.total))]]:[])];
   return '\ufeff'+rows.map(r=>r.map(cell).join(';')).join('\r\n')+'\r\n';
 }
 $('saveCsv').addEventListener('click',()=>{
@@ -933,12 +1157,14 @@ function go(to,name,field=null,follow=true){
   const dark=game==='vengeance';
   document.documentElement.classList.toggle('vengeance',dark);
   document.querySelector('meta[name=theme-color]').content=dark?'#0c2743':'#232152';
-  for(const id of ['start','mode','options','board','app','archive'])$(id).hidden=id!==to;
+  if(to!=='start'&&to!=='langMenu'&&from==='start')showLanguage(false,false); // another menu: the language button goes
+  for(const id of ['start','langMenu','mode','options','board','app','archive'])$(id).hidden=id!==to;
+  if(to==='langMenu')drawLanguages();
   if(to==='mode'){
-    const n=activePlayers().length,x=(k,w)=>k+' '+w+(k===1?'':'s');
+    const n=activePlayers().length;
     $('modeGame').textContent=gameTitle(game);
     $('modeBrutal').hidden=!(brutal&&game==='vengeance');
-    $('modePlayers').textContent=n?x(n,'Player')+', '+x(options.rounds,'Round'):'No Players Yet';
+    $('modePlayers').textContent=n?options.end==='target'?T.playersTarget(n,options.target):T.playersRounds(n,options.rounds):T.noPlayers;
   }
   if(to==='options'){optionsFrom=[from,game];$('options').scrollTop=0}
   if(to==='board')drawBoard(follow);
@@ -953,7 +1179,7 @@ function go(to,name,field=null,follow=true){
     $('app').classList.toggle('locked',!!viewing);$('app').classList.toggle('entry',!!entry);
     $('entryTag').hidden=!entry;
     $('entryTag').classList.remove('new');
-    if(entry)$('entryTag').textContent=player.name+' · Round '+(entry.round+1);
+    if(entry)$('entryTag').textContent=T.entry(player.name,entry.round+1);
     if(from==='app')replay($('entryTag'),'new');
     $('score').classList.remove('bump'); // otherwise the animation would replay when the screen appears
     shown=null;build();draw();
@@ -971,7 +1197,7 @@ $('modeBack').addEventListener('click',()=>go('start',null));
 function toBoard(){boardPos=entry.pos;go('board',game,null,entry.current)}
 $('cancel').addEventListener('click',toBoard);
 function finish(value){
-  const b=boards[game];b.entries[entry.slot][entry.round]=value;b.last=null;picked=null;saveBoard();
+  const b=boards[game],list=b.entries[entry.slot]||(b.entries[entry.slot]=[]);list[entry.round]=value;b.last=null;picked=null;saveBoard();
 }
 /* The next player without a value in this round, starting over after the last one */
 function nextPlayer(){
@@ -1012,14 +1238,14 @@ function draw(){
 
   const any=numbers.size+mods.size>0;
   let t='';
-  if(!any)t=viewing?'Bust':entry?'':'Tap the Cards You Have';
-  else if(r.zero)t='The Zero: No Points Without Flip 7';
+  if(!any)t=viewing?T.bust:entry?'':T.tapCards;
+  else if(r.zero)t=T.zero;
   else{
     if(numbers.size||mods.has('x2')||game==='vengeance')t=String(r.sum);
     if(mods.has('x2'))t+=' <span class="x">× 2</span>';
     if(mods.has('/2'))t+=' <span class="d">÷ 2</span>';
     r.extra.sort((a,b)=>Math.abs(a)-Math.abs(b)).forEach(p=>t+=` <span class="m">${p<0?'− ':t?'+ ':'+'}${Math.abs(p)}</span>`);
-    if(r.floored)t+=' (Minimum 0)';
+    if(r.floored)t+=' '+T.minimum;
     if(r.bonus)t+=` <span class="b">+ ${r.bonus}</span>`;
   }
   $('sum').innerHTML=t;
@@ -1027,13 +1253,13 @@ function draw(){
 
   const full=numbers.size===FLIP;
   $('app').classList.toggle('full',full);
-  $('bonusText').textContent=full?'Flip 7! +15':'Flip 7 Bonus';
+  $('bonusText').textContent=full?T.bonusFull:T.bonus;
   document.querySelectorAll('.pips i').forEach((p,i)=>p.classList.toggle('on',i<numbers.size));
-  label($('clear'),undo?'Undo':'Clear All',['Clear All','Undo']);
+  label($('clear'),undo?T.undo:T.clearAll,[T.clearAll,T.undo]);
   if(entry&&!viewing){
     const last=!nextPlayer();
     $('next').innerHTML=icon(last&&isValid()?'check':'next',26);
-    $('next').setAttribute('aria-label',last?'Save and Close':'Save and Next Player');
+    $('next').setAttribute('aria-label',last?T.saveClose:T.saveNext);
   }
   $('bust').hidden=any||!entry||!!viewing;$('sum').hidden=!$('bust').hidden;
   $('bust').setAttribute('aria-pressed',!!st.bust);
@@ -1108,9 +1334,33 @@ async function update(){
 if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
 
+/* ---------- Language menu: one button per language, the chosen one has a golden border ---------- */
+function drawLanguages(){
+  $('langs').innerHTML=Object.entries(LANGS).map(([k,l])=>`<button data-lang="${k}" role="radio" aria-checked="${k===lang}" lang="${k}">${clean(l.langName)}</button>`).join('')
+    +SOON.map(([k,name])=>`<button role="radio" aria-checked="false" lang="${k}" disabled>${name}</button>`).join('');
+}
+/* Puts all fixed texts into the chosen language; everything else is written anew whenever it is shown */
+function applyLanguage(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[e.dataset.t]);
+  document.querySelectorAll('[data-ta]').forEach(e=>e.setAttribute('aria-label',T[e.dataset.ta]));
+  document.querySelectorAll('[data-tl]').forEach(e=>e.alt=T[e.dataset.tl]);
+  drawPlayers();
+}
+$('langs').addEventListener('click',e=>{
+  const b=e.target.closest('[data-lang]');if(!b||b.dataset.lang===lang)return;
+  lang=b.dataset.lang;T=LANGS[lang];
+  try{localStorage.setItem('flip7-language',lang)}catch(e){}
+  applyLanguage();drawLanguages();
+});
+$('language').addEventListener('click',()=>go('langMenu',null));
+$('langBack').addEventListener('click',()=>go('start',null));
+applyLanguage();
+
 let last=[];try{last=(sessionStorage.getItem('flip7-view')||'').split('|')}catch(e){}
 fit();
-if(last[0]==='archive')go('archive',null);
+showLanguage(true,false); // visible when the app starts
+if(last[0]==='archive'||last[0]==='langMenu')go(last[0],null);
 else if(GAMES[last[1]]&&['mode','board','app'].includes(last[0]))go(...last);else go('start',null);
 </script>
 </body>
