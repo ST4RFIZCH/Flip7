@@ -223,6 +223,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
 /* Start screen */
 .start{justify-content:center;gap:18px;padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
+/* iPads only: more room above and below (iPhones keep their layout exactly) */
+.tablet main:not(.start){padding-bottom:max(calc(env(safe-area-inset-bottom) + 12px),calc(var(--h)*.033))}
 .start h1{font-size:26px;line-height:1.2;font-weight:800;text-align:center;margin-bottom:4px}
 .slot{flex:0 1 270px;min-height:150px;position:relative;display:grid;transition:transform .12s}
 .slot:has(.game:active){transform:scale(.97)}.slot .game:active{transform:none}
@@ -372,7 +374,7 @@ footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
     <button id="clear">Clear All</button><button id="save">Save</button><button class="icon primary" id="next"></button></footer>
 </main>
 <script>
-const VERSION=24; // raise this number with every upload
+const VERSION=25; // raise this number with every upload
 const CACHE='flip7-app';
 const $=id=>document.getElementById(id);
 /* Shows one label, but reserves the room of all of them */
@@ -1037,6 +1039,15 @@ $('clear').addEventListener('click',()=>{
 
 /* ---------- Full screen on iOS ---------- */
 for(const t of ['gesturestart','gesturechange','gestureend'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
+/* Older iOS (before 16) lets the whole app be dragged up and down. There, a drag only moves things that can really scroll. */
+if(!CSS.supports('overscroll-behavior','none'))document.addEventListener('touchmove',e=>{
+  for(let el=e.target;el&&el!==document.body;el=el.parentElement){
+    const cs=getComputedStyle(el);
+    if(/auto|scroll/.test(cs.overflowY)&&el.scrollHeight>el.clientHeight+1)return;
+    if(/auto|scroll/.test(cs.overflowX)&&el.scrollWidth>el.clientWidth+1)return;
+  }
+  e.preventDefault();
+},{passive:false});
 function fit(){
   const app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
   const long=Math.max(screen.width,screen.height),short=Math.min(screen.width,screen.height);
@@ -1048,7 +1059,9 @@ function fit(){
   else h=app&&inset>0&&Math.abs(innerHeight+inset-full)<=2?full:innerHeight;
   const s=document.documentElement.style;
   s.setProperty('--h',h+'px');
-  s.setProperty('--top',Math.max(16,Math.round(inset*1.62))+'px'); // iOS blurs the area just below the clock
+  const tablet=Math.min(screen.width,screen.height)>=600;
+  document.documentElement.classList.toggle('tablet',tablet);
+  s.setProperty('--top',(tablet?inset+Math.round(h*.033):Math.max(16,Math.round(inset*1.62)))+'px'); // iOS blurs the area just below the clock
 }
 addEventListener('resize',fit);
 addEventListener('resize',()=>{ // rotated: new column widths, same place
