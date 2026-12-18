@@ -262,9 +262,10 @@ footer button{flex:1 1 auto;padding:0 6px}
 footer .icon{flex:0 0 50px;padding:0;display:grid;place-items:center}
 footer .fit{flex:0 0 auto;padding:0 15px}
 .gap{flex:1}
-/* "Undo" keeps the width of "New Game" */
-#newGame{display:grid;place-content:center;justify-items:center}
-#newGame::after{content:"New Game";height:0;visibility:hidden;overflow:hidden}
+/* Buttons that change their label keep the width of their longest label, so nothing next to them moves */
+.labels{display:inline-grid;justify-items:center}
+.labels>*{grid-area:1/1}
+.labels>[aria-hidden]{visibility:hidden}
 footer button{white-space:nowrap;height:50px;border-radius:12px;font-size:16px;font-weight:700;color:var(--cream);box-shadow:inset 0 0 0 1.5px var(--line)}
 footer button:active{background:var(--tile)}
 footer button:disabled{opacity:.4;cursor:default}
@@ -371,9 +372,15 @@ footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
     <button id="clear">Clear All</button><button id="save">Save</button><button class="icon primary" id="next"></button></footer>
 </main>
 <script>
-const VERSION=23; // raise this number with every upload
+const VERSION=24; // raise this number with every upload
 const CACHE='flip7-app';
 const $=id=>document.getElementById(id);
+/* Shows one label, but reserves the room of all of them */
+function label(button,text,all){
+  if(button.dataset.label===text)return;
+  button.dataset.label=text;
+  button.innerHTML='<span class="labels">'+all.map(t=>t===text?`<span>${t}</span>`:`<span aria-hidden="true">${t}</span>`).join('')+'</span>';
+}
 const icon=(name,size=24)=>`<svg class="i" width="${size}" height="${size}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 
 /* ---------- The two games ---------- */
@@ -553,7 +560,7 @@ function drawBoard(follow=true){
   $('newGame').hidden=!!viewing;
   if(b){
     const started=b.entries.some(e=>e.some(Boolean)),saved=done&&isArchived(d);
-    $('newGame').textContent=!started&&b.last?'Undo':'New Game';
+    label($('newGame'),!started&&b.last?'Undo':'New Game',['New Game','Undo']);
     $('newGame').disabled=!started&&!b.last;
     $('toArchive').innerHTML=icon(saved?'check':'box',26);
     $('toArchive').setAttribute('aria-label',saved?'Saved in Archive':'Save to Archive');
@@ -686,7 +693,7 @@ function drawArchive(){
   $('archiveTitle').textContent=!selecting?'Archive':chosen.size?games(chosen.size)+' Selected':'Select Games';
   $('archiveBack').hidden=$('importGames').hidden=selecting;
   $('selectDone').hidden=$('deleteSelected').hidden=!selecting;
-  $('select').textContent=!selecting?'Select':chosen.size===archive.length?'Deselect All':'Select All';
+  label($('select'),!selecting?'Select':chosen.size===archive.length?'Deselect All':'Select All',['Select','Select All','Deselect All']);
   $('select').disabled=!archive.length;
   $('deleteSelected').disabled=!chosen.size;
   $('exportGames').disabled=selecting?!chosen.size:!archive.length;
@@ -1002,7 +1009,7 @@ function draw(){
   $('app').classList.toggle('full',full);
   $('bonusText').textContent=full?'Flip 7! +15':'Flip 7 Bonus';
   document.querySelectorAll('.pips i').forEach((p,i)=>p.classList.toggle('on',i<numbers.size));
-  $('clear').textContent=undo?(entry?'Undo':'Undo Clear'):'Clear All';
+  label($('clear'),undo?(entry?'Undo':'Undo Clear'):'Clear All',entry?['Clear All','Undo']:['Clear All','Undo Clear']);
   if(entry&&!viewing){
     const last=!nextPlayer();
     $('next').innerHTML=icon(last&&isValid()?'check':'next',26);
