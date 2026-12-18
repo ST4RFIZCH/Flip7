@@ -102,6 +102,9 @@ tfoot .faint{color:color-mix(in srgb,var(--cream) 45%,var(--tile))}
 #boardTitle input{outline-offset:-3px;height:40px;font-size:22px;font-weight:800;padding:0 10px}
 .head>div{flex:1}
 .neg{color:#ff8a7d}.nil{color:var(--soft)}
+/* Scored with a Flip 7: gold, like the bonus in the calculator */
+.scroll td .flip{color:var(--gold);font-weight:800;background:rgba(255,216,74,.16);box-shadow:inset 0 0 0 2px rgba(255,216,74,.55)}
+.scroll td .flip:active{background:rgba(255,216,74,.3)}
 .empty{margin:auto;text-align:center;font-size:19px;line-height:1.4;font-weight:600;color:var(--soft)}
 .empty button{display:block;margin:18px auto 0;padding:0 24px;height:52px;border-radius:14px;background:var(--gold);color:var(--ink);font-size:17px;font-weight:700}
 
@@ -192,7 +195,11 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .mods .x2{--c:#ff8577;background:#752943;box-shadow:inset 0 0 0 1.5px #c24a58}
 .card:active{transform:scale(.94)}
 .card[aria-pressed=true]{background:var(--cream);box-shadow:0 0 0 3px var(--c),0 5px 0 3px rgba(10,8,40,.45);transform:translateY(-2px)}
-.card[aria-pressed=true] span{-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}
+/* Outline of a selected card: an outlined copy lies behind the text.
+   (Older iOS ignores "paint-order" and would draw the outline over the letters.) */
+.ol{display:inline-grid}
+.ol>i{grid-area:1/1;font-style:normal}
+.card[aria-pressed=true] .ol>i:first-child{-webkit-text-stroke:5px var(--ink);color:var(--ink)}
 .mods .card[aria-pressed=true]{background:var(--orange);color:var(--cream);box-shadow:0 0 0 3px var(--cream),0 5px 0 3px rgba(10,8,40,.45)}
 .mods .x2[aria-pressed=true]{background:#f0443f}
 .full .numbers .card[aria-pressed=false]{opacity:.3}
@@ -374,7 +381,7 @@ footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
     <button id="clear">Clear All</button><button id="save">Save</button><button class="icon primary" id="next"></button></footer>
 </main>
 <script>
-const VERSION=25; // raise this number with every upload
+const VERSION=28; // raise this number with every upload
 const CACHE='flip7-app';
 const $=id=>document.getElementById(id);
 /* Shows one label, but reserves the room of all of them */
@@ -423,10 +430,11 @@ try{brutal=localStorage.getItem('vengeance-brutal')==='1'}catch(e){}
 
 /* ---------- Cards ---------- */
 const SIGN={x:['×','Times'],'/':['÷','Divided by'],'+':['+','Plus'],'-':['−','Minus']};
+const outlined=t=>`<i class="ol"><i aria-hidden="true">${t}</i><i>${t}</i></i>`;
 const striped=n=>`<span class="striped"><b>${n}</b><em>${n}</em></span>`;
 function numberCard(id){
   const n=valueOf(id),lucky=id==='L13',special=game==='vengeance'&&(lucky||id==='0');
-  return `<button class="card${lucky?' lucky':''}" data-n="${id}" style="--c:${special?'#ffd84a':COLORS[n]}" aria-label="${lucky?'Lucky 13':'Number '+n}">${special?striped(n):`<span>${n}</span>`}${lucky?'<small>Lucky</small>':''}</button>`;
+  return `<button class="card${lucky?' lucky':''}" data-n="${id}" style="--c:${special?'#ffd84a':COLORS[n]}" aria-label="${lucky?'Lucky 13':'Number '+n}">${special?striped(n):`<span>${outlined(n)}</span>`}${lucky?'<small>Lucky</small>':''}</button>`;
 }
 function build(){
   const g=GAMES[game];
@@ -434,7 +442,7 @@ function build(){
   document.querySelectorAll('.cards>.bonus').forEach(e=>e.remove());
   $('numbers').innerHTML=g.numbers.map(numberCard).join('')+(game==='flip7'?bonus:'');
   if(game==='vengeance')$('numbers').insertAdjacentHTML('afterend',bonus); // here the number cards fill the grid
-  $('mods').innerHTML=g.mods.map(m=>`<button class="card${m[1]==='2'&&'x/'.includes(m[0])?' x2':''}" data-m="${m}" aria-label="${SIGN[m[0]][1]} ${m.slice(1)}"><span><b>${SIGN[m[0]][0]}</b><b>${m.slice(1)}</b></span></button>`).join('');
+  $('mods').innerHTML=g.mods.map(m=>`<button class="card${m[1]==='2'&&'x/'.includes(m[0])?' x2':''}" data-m="${m}" aria-label="${SIGN[m[0]][1]} ${m.slice(1)}"><span><b>${outlined(SIGN[m[0]][0])}</b><b>${outlined(m.slice(1))}</b></span></button>`).join('');
 }
 
 /* ---------- Options: players and rounds ---------- */
@@ -527,6 +535,7 @@ function sheet(a=viewing){
   // all planned rounds, and never fewer than already played
   const rounds=a?a.rounds:Math.max(options.rounds,...ps.map(p=>p.entries.reduce((x,e,i)=>e?i+1:x,0)));
   for(const p of ps){
+    p.flips=Array.from({length:rounds},(_,i)=>!!p.entries[i]&&p.entries[i].n.length===FLIP);
     p.values=Array.from({length:rounds},(_,i)=>p.entries[i]?calculate(name,p.entries[i].n,p.entries[i].m,hard).total:null);
     p.next=p.values.indexOf(null);
     p.total=p.values.reduce((x,v)=>x+(v||0),0);
@@ -580,8 +589,8 @@ function drawBoard(follow=true){
   let h='<div class="scroll"><table><thead><tr><th class="corner"></th>'+ps.map(p=>`<th><button data-slot="${p.slot}" aria-label="${viewing?'':'Add Score for '}${clean(p.name)}">${clean(p.short)}</button></th>`).join('')+'</tr></thead><tbody>';
   for(let i=0;i<n;i++)h+=`<tr class="${i===now?'now':''}"><th><button data-pick="${i}" aria-pressed="false" aria-label="Totals up to Round ${i+1}"${i>reach?' disabled':''}>${i+1}</button></th>`+ps.map(p=>{
     const v=p.values[i];
-    return `<td><button data-slot="${p.slot}" data-round="${i}" aria-label="${clean(p.name)}, Round ${i+1}, ${v===null?'Empty':v}"${v<0?' class="neg"':v===0?' class="nil"':''}>${v===null?'':signedHtml(v)}</button></td>`}).join('')+'</tr>';
-  h+='</tbody><tfoot><tr><th>Total</th>'+ps.map(()=>'<td></td>').join('')+'</tr>'+(done?'<tr class="rank"><th>Rank</th>'+ps.map(()=>'<td></td>').join('')+'</tr>':'')+'</tfoot></table></div>';
+    return `<td><button data-slot="${p.slot}" data-round="${i}" aria-label="${clean(p.name)}, Round ${i+1}, ${v===null?'Empty':v}${p.flips[i]?', Flip 7':''}"${p.flips[i]?' class="flip"':v<0?' class="neg"':v===0?' class="nil"':''}>${v===null?'':signedHtml(v)}</button></td>`}).join('')+'</tr>';
+  h+='</tbody><tfoot><tr><th>Total</th>'+ps.map(()=>'<td></td>').join('')+'</tr>'+(done&&ps.length>1?'<tr class="rank"><th>Rank</th>'+ps.map(()=>'<td></td>').join('')+'</tr>':'')+'</tfoot></table></div>';
   wrap.innerHTML=h;
   drawTotals(d);
   const sc=wrap.querySelector('.scroll');
@@ -810,7 +819,7 @@ document.addEventListener('pointerdown',e=>{if(armed&&!armed.contains(e.target))
 /* ---------- Image of the whole scoreboard ---------- */
 function drawImage(d,time){
   const css=getComputedStyle(document.documentElement),c=n=>css.getPropertyValue('--'+n).trim();
-  const M=22,HEAD=100,FIRST=52,ROW=40,TOP=46,SUM=52,RANK=40,col=Math.max(64,(400-FIRST)/d.ps.length);
+  const M=22,HEAD=100,FIRST=52,ROW=40,TOP=46,SUM=52,RANK=d.ps.length>1?40:0,col=Math.max(64,(400-FIRST)/d.ps.length);
   const tw=FIRST+col*d.ps.length,th=TOP+ROW*d.rounds+SUM+RANK,w=tw+2*M,h=HEAD+th+M;
   // as sharp as possible within the size that iPhones can handle
   const scale=Math.min(3,Math.sqrt(16e6/(w*h)),8000/h);
@@ -841,12 +850,20 @@ function drawImage(d,time){
   const line=(px,py,lw,lh,color)=>{x.fillStyle=color;x.fillRect(px,py,lw,lh)},mid=i=>FIRST+col*(i+.5);
   for(let i=1;i<d.rounds;i++)line(0,TOP+ROW*i-.5,tw,1,c('line'));
   d.ps.forEach((p,i)=>i?line(FIRST+col*i-.5,0,1,th,c('line')):line(FIRST-2,0,2,th,c('line')));
-  line(0,TOP-2,tw,2,c('line'));line(0,th-SUM-RANK,tw,2,c('soft'));line(0,th-RANK-1,tw,2,c('line'));
+  line(0,TOP-2,tw,2,c('line'));line(0,th-SUM-RANK,tw,2,c('soft'));if(RANK)line(0,th-RANK-1,tw,2,c('line'));
   font(16,800);d.ps.forEach((p,i)=>text(p.short,mid(i),TOP/2,c('cream'),'center',col-6));
   for(let r=0;r<d.rounds;r++){
     const y=TOP+ROW*(r+.5);
     font(15,600);text(r+1,FIRST/2,y,c('soft'));
-    font(18,500);d.ps.forEach((p,i)=>{const v=p.values[r];value(v,mid(i),y,18,500,v<0?'#ff8a7d':v===0?c('soft'):c('cream'))});
+    d.ps.forEach((p,i)=>{
+      const v=p.values[r];
+      if(p.flips[r]){ // Flip 7: gold field, as on the scoreboard
+        x.fillStyle='rgba(255,216,74,.16)';x.fillRect(FIRST+col*i+.5,TOP+ROW*r+.5,col-1,ROW-1);
+        x.strokeStyle='rgba(255,216,74,.55)';x.lineWidth=2;x.strokeRect(FIRST+col*i+1.5,TOP+ROW*r+1.5,col-3,ROW-3);
+        return value(v,mid(i),y,18,800,c('gold'));
+      }
+      value(v,mid(i),y,18,500,v<0?'#ff8a7d':v===0?c('soft'):c('cream'));
+    });
   }
   const y=th-RANK-SUM/2+1,place=ranks(d.ps.map(p=>p.total));
   font(13,600);text('Total',FIRST/2,y,c('cream'));
@@ -854,8 +871,8 @@ function drawImage(d,time){
     const color=d.winners.includes(p)?c('gold'):c('cream');
     if(p.total<0)value(p.total,mid(i),y,21,800,color);else{font(21,800);text(p.total,mid(i),y,color)}
   });
-  font(13,600);text('Rank',FIRST/2,th-RANK/2,c('cream'));
-  font(16,700);d.ps.forEach((p,i)=>text(ROMAN[place[i]-1],mid(i),th-RANK/2,d.winners.includes(p)?c('gold'):c('cream')));
+  if(RANK){font(13,600);text('Rank',FIRST/2,th-RANK/2,c('cream'))}
+  if(RANK)font(16,700),d.ps.forEach((p,i)=>text(ROMAN[place[i]-1],mid(i),th-RANK/2,d.winners.includes(p)?c('gold'):c('cream')));
   x.restore();
   return cv;
 }
@@ -894,7 +911,7 @@ function makeCsv(d,time){
   };
   const rows=[['Title',d.title],['Game',d.game==='vengeance'?'Flip 7 With A Vengeance':'Flip 7'],['Brutal Mode',d.brutal?'Yes':'No'],
     ['Date',isoDate(time)],['Time',timeOf(time)],[],
-    ['Round',...d.ps.map(p=>p.name)],...Array.from({length:d.rounds},(_,i)=>[i+1,...d.ps.map(p=>p.values[i])]),['Total',...d.ps.map(p=>p.total)],['Rank',...ranks(d.ps.map(p=>p.total))]];
+    ['Round',...d.ps.map(p=>p.name)],...Array.from({length:d.rounds},(_,i)=>[i+1,...d.ps.map(p=>p.values[i])]),['Total',...d.ps.map(p=>p.total)],...(d.ps.length>1?[['Rank',...ranks(d.ps.map(p=>p.total))]]:[])];
   return '\ufeff'+rows.map(r=>r.map(cell).join(';')).join('\r\n')+'\r\n';
 }
 $('saveCsv').addEventListener('click',()=>{
@@ -1011,7 +1028,7 @@ function draw(){
   $('app').classList.toggle('full',full);
   $('bonusText').textContent=full?'Flip 7! +15':'Flip 7 Bonus';
   document.querySelectorAll('.pips i').forEach((p,i)=>p.classList.toggle('on',i<numbers.size));
-  label($('clear'),undo?(entry?'Undo':'Undo Clear'):'Clear All',entry?['Clear All','Undo']:['Clear All','Undo Clear']);
+  label($('clear'),undo?'Undo':'Clear All',['Clear All','Undo']);
   if(entry&&!viewing){
     const last=!nextPlayer();
     $('next').innerHTML=icon(last&&isValid()?'check':'next',26);
