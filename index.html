@@ -448,7 +448,7 @@ footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
     <button id="clear">Clear All</button><button id="save" data-t="save">Save</button><button class="icon primary" id="next"></button></footer>
 </main>
 <script>
-const VERSION=36; // raise this number with every upload
+const VERSION=37; // raise this number with every upload
 const CACHE='flip7-app';
 const $=id=>document.getElementById(id);
 /* Shows one label, but reserves the room of all of them */
@@ -482,7 +482,7 @@ const LANGS={
     // scoreboard
     back:'Back',deleteGame:'Delete Game',score:'Score',saveImage:'Save as Image',saveCsv:'Save as CSV',
     saveArchive:'Save to Archive',savedArchive:'Saved in Archive',newGame:'New Game',undo:'Undo',addPlayers:'Add Players',
-    roundOf:(r,n)=>`Round ${r} of ${n}`,roundTarget:(r,v)=>`Round ${r} • ${v} Points`,round:r=>`Round ${r}`,addScoreFor:name=>`Add Score for ${name}`,totalsUpTo:r=>`Totals up to Round ${r}`,
+    roundOf:(r,n)=>`Round ${r} of ${n}`,roundTarget:(r,v)=>`Round ${r} · ${v} Points`,round:r=>`Round ${r}`,addScoreFor:name=>`Add Score for ${name}`,totalsUpTo:r=>`Totals up to Round ${r}`,
     empty:'Empty',total:'Total',rank:'Rank',tie:names=>`Tie: ${names}`,wins:name=>`${name} Wins!`,title:'Title',
     storageFull:'Storage Full',notSaved:'The Game Could Not Be Saved',ok:'OK',
     // archive
@@ -521,7 +521,7 @@ const LANGS={
     // scoreboard
     back:'Back',deleteGame:'Delete Game',score:'Score',saveImage:'Save as Image',saveCsv:'Save as CSV',
     saveArchive:'Save to Archive',savedArchive:'Saved in Archive',newGame:'New Game',undo:'Undo',addPlayers:'Add Players',
-    roundOf:(r,n)=>`Round ${r} of ${n}`,roundTarget:(r,v)=>`Round ${r} • ${v} Points`,round:r=>`Round ${r}`,addScoreFor:name=>`Add Score for ${name}`,totalsUpTo:r=>`Totals up to Round ${r}`,
+    roundOf:(r,n)=>`Round ${r} of ${n}`,roundTarget:(r,v)=>`Round ${r} · ${v} Points`,round:r=>`Round ${r}`,addScoreFor:name=>`Add Score for ${name}`,totalsUpTo:r=>`Totals up to Round ${r}`,
     empty:'Empty',total:'Total',rank:'Rank',tie:names=>`Tie: ${names}`,wins:name=>`${name} Wins!`,title:'Title',
     storageFull:'Storage Full',notSaved:'The Game Could Not Be Saved',ok:'OK',
     // archive
