@@ -323,7 +323,7 @@ footer button{white-space:nowrap;height:50px;border-radius:12px;font-size:16px;f
 footer button:active{background:var(--tile)}
 footer button:disabled{opacity:.4;cursor:default}
 .armed,.armed:active,footer .armed:active{background:#f0443f!important;color:#fff!important;box-shadow:none}
-footer.tight button{font-size:var(--fs)!important;padding:0 4px}
+footer.tight{gap:4px!important}footer.tight button{padding:0 5px!important}footer.tight .icon{flex-basis:44px!important;padding:0!important}footer.small button{font-size:var(--fs)!important}
 footer .primary{background:var(--gold);color:var(--ink);box-shadow:none}
 footer .primary:active{background:#ffe98f}
 footer .primary:disabled{background:var(--gold)}
@@ -449,7 +449,7 @@ footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
     <button id="clear">Clear All</button><button id="save" data-t="save">Save</button><button class="icon primary" id="next"></button></footer>
 </main>
 <script>
-const VERSION=39; // raise this number with every upload
+const VERSION=41; // raise this number with every upload
 const CACHE='flip7-app';
 const $=id=>document.getElementById(id);
 /* Shows one label, but reserves the room of all of them */
@@ -505,7 +505,7 @@ const LANGS={
   de:{
     langName:'Deutsch',locale:'de-DE',monthDot:false,
     // start screen
-    chooseGame:'Spiel auswählen',original:'Das Original',withA:'JETZT ERST RECHT',vengeance:'Voll Fies!',brutalMode:'Brutal Modus',
+    chooseGame:'Spiel auswählen',original:'Das Original',withA:'jetzt erst recht',vengeance:'Voll Fies!',brutalMode:'Mega Fies',
     archive:'Archiv',language:'Sprache',
     // game names
     flip7:'Flip 7',withAVengeance:'Voll Fies!',
@@ -515,13 +515,13 @@ const LANGS={
     // players
     players:'Spieler',name:'Name',initials:'Initialen',playerName:i=>`Spieler ${i} Name`,playerShort:i=>`Spieler ${i} Initialen`,
     playerDefault:i=>`Spieler ${i}`,removePlayer:i=>`Entferne Spieler ${i}`,addPlayer:'Spieler hinzufügen',
-    endOfGame:'Spielende',numberOfRounds:'Anzahl der Runden',fewer:'Weniger Runden',more:'Mehr Runden',
+    endOfGame:'Spielende',numberOfRounds:'Anzahl Runden',fewer:'Weniger Runden',more:'Mehr Runden',
     targetScore:'Punktzahl',lowerTarget:'Punktzahl verringern',higherTarget:'Punktzahl erhöhen',done:'Fertig',
     // scoreboard
     back:'Zurück',deleteGame:'Spiel löschen',score:'Eintrag',saveImage:'Als Bild speichern',saveCsv:'Als CSV speichern',
     saveArchive:'Im Archiv speichern',savedArchive:'Im Archiv gespeichert',newGame:'Neues Spiel',undo:'Rückgängig',addPlayers:'Spieler hinzufügen',
     roundOf:(r,n)=>`Runde ${r} von ${n}`,roundTarget:(r,v)=>`Runde ${r} · ${v} Punkte`,round:r=>`Runde ${r}`,addScoreFor:name=>`Wert hinzufügen für ${name}`,totalsUpTo:r=>`Gesamtwert Runde ${r}`,
-    empty:'Leer',total:'Gesamt',rank:'Platz',tie:names=>`Unentschieden: ${names}`,wins:name=>`${name} gewinnt\u00a0!`,title:'Titel',
+    empty:'Leer',total:'Summe',rank:'Platz',tie:names=>`Unentschieden: ${names}`,wins:name=>`${name} gewinnt\u00a0!`,title:'Titel',
     storageFull:'Speicher voll',notSaved:'Das Spiel konnte nicht gespeichert werden',ok:'OK',
     // archive
     selectGames:'Spiele auswählen',selected:n=>n===1?`1 Spiel ausgewählt`:`${n} Spiele ausgewählt`,select:'Auswählen',selectAll:'Alle auswählen',deselectAll:'Auswahl aufheben',
@@ -534,7 +534,7 @@ const LANGS={
     // image
     pressHold:'Bild gedrückt halten zum Speichern',close:'Schließen',
     // calculator
-    cancel:'Abbrechen',delete:'Löschen',clearAll:'Zurücksetzen',save:'Speichern',bust:'Verzockt',tapCards:'Wähle Deine Karten aus',
+    cancel:'Abbrechen',delete:'Löschen',clearAll:'Leeren',save:'Speichern',bust:'Verzockt',tapCards:'Wähle Deine Karten aus',
     zero:'Die Null: keine Punkte ohne Flip 7',minimum:'(Minimum 0)',bonus:'Flip 7 Bonus',bonusFull:'Flip 7! +15',
     saveClose:'Speichern und schließen',saveNext:'Speichern und zum nächsten Spieler wechseln',entry:(name,r)=>`${name} · Runde ${r}`,
     lucky:'Lucky',lucky13:'Lucky 13',number:n=>`Nummer ${n}`,times:'Mal',dividedBy:'Geteilt durch',plus:'Plus',minus:'Minus'
@@ -1265,10 +1265,12 @@ $('back').addEventListener('click',()=>viewing?toBoard():go('mode',game));
 /* Long words (other languages): if the buttons at the bottom don't fit, their text gets smaller until they do */
 function fitFooter(){
   for(const f of document.querySelectorAll('main:not([hidden]) footer')){
-    f.style.fontSize='';f.classList.remove('tight');
+    f.classList.remove('tight','small');
     if(f.scrollWidth<=f.clientWidth+.5)continue;
-    f.classList.add('tight');
-    for(let px=15.5;px>=11&&f.scrollWidth>f.clientWidth+.5;px-=.5)f.style.setProperty('--fs',px+'px');
+    f.classList.add('tight'); // first less space around and between the buttons
+    if(f.scrollWidth<=f.clientWidth+.5)continue;
+    f.classList.add('small'); // then smaller text
+    for(let px=15.5;px>=11&&(f.style.setProperty('--fs',px+'px'),f.scrollWidth>f.clientWidth+.5);px-=.5);
   }
 }
 addEventListener('resize',fitFooter);
