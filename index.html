@@ -449,7 +449,7 @@ footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
     <button id="clear">Clear All</button><button id="save" data-t="save">Save</button><button class="icon primary" id="next"></button></footer>
 </main>
 <script>
-const VERSION=42; // raise this number with every upload
+const VERSION=44; // raise this number with every upload
 const CACHE='flip7-app';
 const $=id=>document.getElementById(id);
 /* Shows one label, but reserves the room of all of them */
@@ -1225,7 +1225,7 @@ function go(to,name,field=null,follow=true){
     $('score').classList.remove('bump'); // otherwise the animation would replay when the screen appears
     shown=null;build();draw();
   }
-  fit();fitFooter();
+  fit();fitFooter();keepAwake();
   if(!field)update();
 }
 $('start').addEventListener('click',e=>{const b=e.target.closest('.game');if(b)go('mode',b.dataset.game)});
@@ -1386,7 +1386,28 @@ async function update(){
   }catch(e){} // offline: keep using this version
 }
 if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)update();keepAwake()});
+
+/* ---------- The screen stays on in the calculator and the scoreboard (not for archived games) ----------
+   iOS 18.4 and later (Screen Wake Lock); older systems simply sleep as usual.
+   iOS lets go of the lock when the app goes to the background, so it is asked for again on return,
+   and after a tap in case iOS refused it before the first one. */
+let wakeLock=null,asking=false;
+async function keepAwake(){
+  if(!('wakeLock' in navigator))return;
+  const want=(view==='board'||view==='app')&&!viewing&&document.visibilityState==='visible';
+  if(want&&!wakeLock&&!asking){
+    asking=true;
+    try{
+      const lock=await navigator.wakeLock.request('screen');
+      lock.addEventListener('release',()=>{if(wakeLock===lock)wakeLock=null});
+      wakeLock=lock;
+    }catch(e){}
+    asking=false;
+    if(!((view==='board'||view==='app')&&!viewing&&document.visibilityState==='visible'))keepAwake(); // left the screen meanwhile
+  }else if(!want&&wakeLock){const lock=wakeLock;wakeLock=null;lock.release().catch(()=>{})}
+}
+document.addEventListener('pointerup',()=>{if(!wakeLock)keepAwake()},{passive:true});
 
 /* ---------- Language menu: one button per language, the chosen one has a golden border ---------- */
 function drawLanguages(){
