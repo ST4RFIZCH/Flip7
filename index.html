@@ -449,7 +449,7 @@ footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
     <button id="clear">Clear All</button><button id="save" data-t="save">Save</button><button class="icon primary" id="next"></button></footer>
 </main>
 <script>
-const VERSION=44; // raise this number with every upload
+const VERSION=46; // raise this number with every upload
 const CACHE='flip7-app';
 const $=id=>document.getElementById(id);
 /* Shows one label, but reserves the room of all of them */
@@ -498,7 +498,7 @@ const LANGS={
     // calculator
     cancel:'Cancel',delete:'Delete',clearAll:'Clear All',save:'Save',bust:'Bust',tapCards:'Tap the Cards You Have',
     zero:'The Zero: No Points Without Flip 7',minimum:'(Minimum 0)',bonus:'Flip 7 Bonus',bonusFull:'Flip 7! +15',
-    saveClose:'Save and Close',saveNext:'Save and Next Player',entry:(name,r)=>`${name} · Round ${r}`,
+    saveClose:'Save and Close',saveNext:'Save and Next Player',entry:(name,r)=>`Round ${r} · ${name}`,
     lucky:'Lucky',lucky13:'Lucky 13',number:n=>`Number ${n}`,times:'Times',dividedBy:'Divided by',plus:'Plus',minus:'Minus'
   },
   // German
@@ -536,7 +536,7 @@ const LANGS={
     // calculator
     cancel:'Abbrechen',delete:'Löschen',clearAll:'Leeren',save:'Speichern',bust:'Verzockt',tapCards:'Wähle Deine Karten aus',
     zero:'Die Null: keine Punkte ohne Flip 7',minimum:'(Minimum 0)',bonus:'Flip 7 Bonus',bonusFull:'Flip 7! +15',
-    saveClose:'Speichern und schließen',saveNext:'Speichern und zum nächsten Spieler wechseln',entry:(name,r)=>`${name} · Runde ${r}`,
+    saveClose:'Speichern und schließen',saveNext:'Speichern und zum nächsten Spieler wechseln',entry:(name,r)=>`Runde ${r} · ${name}`,
     lucky:'Lucky',lucky13:'Lucky 13',number:n=>`Nummer ${n}`,times:'Mal',dividedBy:'Geteilt durch',plus:'Plus',minus:'Minus'
   }
 };
@@ -1311,7 +1311,7 @@ function draw(){
   label($('clear'),undo?T.undo:T.clearAll,[T.clearAll,T.undo]);
   if(entry&&!viewing){
     const last=!nextPlayer();
-    $('next').innerHTML=icon(last&&isValid()?'check':'next',26);
+    $('next').innerHTML=icon(last?'check':'next',26); // last player of the round: ✓ right away (with nothing chosen it scores a bust)
     $('next').setAttribute('aria-label',last?T.saveClose:T.saveNext);
   }
   $('bust').hidden=any||!entry||!!viewing;$('sum').hidden=!$('bust').hidden;
