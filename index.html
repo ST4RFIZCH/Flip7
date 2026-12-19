@@ -449,7 +449,7 @@ footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
     <button id="clear">Clear All</button><button id="save" data-t="save">Save</button><button class="icon primary" id="next"></button></footer>
 </main>
 <script>
-const VERSION=41; // raise this number with every upload
+const VERSION=42; // raise this number with every upload
 const CACHE='flip7-app';
 const $=id=>document.getElementById(id);
 /* Shows one label, but reserves the room of all of them */
@@ -505,7 +505,7 @@ const LANGS={
   de:{
     langName:'Deutsch',locale:'de-DE',monthDot:false,
     // start screen
-    chooseGame:'Spiel auswählen',original:'Das Original',withA:'jetzt erst recht',vengeance:'Voll Fies!',brutalMode:'Mega Fies',
+    chooseGame:'Spiel auswählen',original:'Das Original',withA:'JETZT ERST RECHT',vengeance:'Voll Fies!',brutalMode:'Mega Fies',
     archive:'Archiv',language:'Sprache',
     // game names
     flip7:'Flip 7',withAVengeance:'Voll Fies!',
@@ -542,12 +542,14 @@ const LANGS={
 };
 /* Languages that will come later: shown in the menu, but cannot be chosen yet */
 const SOON=[['fr','Français'],['it','Italiano'],['es','Español']];
+/* Translated languages that are switched off for now: shown, but cannot be chosen (remove a language here to switch it on) */
+const OFF=new Set(['de']);
 /* Files (file names and what is written inside them, like the CSV) are always in English,
    so names stay simple and files work the same in every language */
 const FILE={flip7:'Flip 7',vengeance:'Flip 7 With A Vengeance',nameFlip7:'Flip 7',nameVengeance:'Flip 7 Vengeance',archive:'Flip 7 Archive',
   title:'Title',game:'Game',brutalMode:'Brutal Mode',yes:'Yes',no:'No',date:'Date',time:'Time',round:'Round',total:'Total',rank:'Rank'};
 let lang='en';
-try{const l=localStorage.getItem('flip7-language');if(Object.hasOwn(LANGS,l))lang=l}catch(e){}
+try{const l=localStorage.getItem('flip7-language');if(Object.hasOwn(LANGS,l)&&!OFF.has(l))lang=l}catch(e){}
 let T=LANGS[lang]; // the texts of the chosen language
 
 /* ---------- The two games ---------- */
@@ -1388,7 +1390,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()})
 
 /* ---------- Language menu: one button per language, the chosen one has a golden border ---------- */
 function drawLanguages(){
-  $('langs').innerHTML=Object.entries(LANGS).map(([k,l])=>`<button data-lang="${k}" role="radio" aria-checked="${k===lang}" lang="${k}">${clean(l.langName)}</button>`).join('')
+  $('langs').innerHTML=Object.entries(LANGS).map(([k,l])=>`<button data-lang="${k}" role="radio" aria-checked="${k===lang}" lang="${k}"${OFF.has(k)?' disabled':''}>${clean(l.langName)}</button>`).join('')
     +SOON.map(([k,name])=>`<button role="radio" aria-checked="false" lang="${k}" disabled>${name}</button>`).join('');
 }
 /* Puts all fixed texts into the chosen language; everything else is written anew whenever it is shown */
