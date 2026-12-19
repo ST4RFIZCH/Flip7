@@ -323,6 +323,7 @@ footer button{white-space:nowrap;height:50px;border-radius:12px;font-size:16px;f
 footer button:active{background:var(--tile)}
 footer button:disabled{opacity:.4;cursor:default}
 .armed,.armed:active,footer .armed:active{background:#f0443f!important;color:#fff!important;box-shadow:none}
+footer.tight button{font-size:var(--fs)!important;padding:0 4px}
 footer .primary{background:var(--gold);color:var(--ink);box-shadow:none}
 footer .primary:active{background:#ffe98f}
 footer .primary:disabled{background:var(--gold)}
@@ -448,7 +449,7 @@ footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
     <button id="clear">Clear All</button><button id="save" data-t="save">Save</button><button class="icon primary" id="next"></button></footer>
 </main>
 <script>
-const VERSION=37; // raise this number with every upload
+const VERSION=39; // raise this number with every upload
 const CACHE='flip7-app';
 const $=id=>document.getElementById(id);
 /* Shows one label, but reserves the room of all of them */
@@ -468,9 +469,8 @@ const LANGS={
     // start screen
     chooseGame:'Choose Your Game',original:'The Original',withA:'With A',vengeance:'Vengeance',brutalMode:'Brutal Mode',
     archive:'Archive',language:'Language',
-    // game names: on screens, in the CSV and in file names
-    flip7:'Flip 7',withAVengeance:'With A Vengeance',fullVengeance:'Flip 7 With A Vengeance',
-    fileFlip7:'Flip 7',fileVengeance:'Flip 7 Vengeance',fileArchive:'Flip 7 Archive',
+    // game names
+    flip7:'Flip 7',withAVengeance:'With A Vengeance',
     // calculator or scoreboard
     calculator:'Calculator',addUp:'Add Up One Hand',scoreboard:'Scoreboard',menu:'Menu',options:'Options',
     playersRounds:(p,r)=>`${p} ${p===1?'Player':'Players'}, ${r} ${r===1?'Round':'Rounds'}`,playersTarget:(p,v)=>`${p} ${p===1?'Player':'Players'}, ${v} Points`,noPlayers:'No Players Yet',
@@ -489,60 +489,63 @@ const LANGS={
     selectGames:'Select Games',selected:n=>`${n} ${n===1?'Game':'Games'} Selected`,select:'Select',selectAll:'Select All',deselectAll:'Deselect All',
     noSaved:'No Saved Games Yet',tieShort:'Tie',points:v=>`${v} Points`,deleteRow:(title,date,time)=>`Delete ${title}, ${date}, ${time}`,
     deleteSelected:'Delete Selected',import:'Import',export:'Export',
-    sure:'Are you sure ?',willDelete:n=>`${n} ${n===1?'Game':'Games'} Will Be Deleted`,no:'No',yes:'Yes',
+    sure:'Are you sure\u00a0?',willDelete:n=>`${n} ${n===1?'Game':'Games'} Will Be Deleted`,no:'No',yes:'Yes',
     cannotOpen:'Cannot Open This File',chooseFile:'Please Choose a .fl7 File',newer:'It Was Made with a Newer Version of This App',
     noneAdded:'No Games Were Added',added:n=>`${n} ${n===1?'Game':'Games'} Added`,
     already:n=>`${n} ${n===1?'Game':'Games'} Already in the Archive`,unreadable:n=>`${n} ${n===1?'Game':'Games'} Could Not Be Read`,
     // image and CSV
-    pressHold:'Press and Hold the Image to Save It',close:'Close',game:'Game',date:'Date',time:'Time',roundWord:'Round',
+    pressHold:'Press and Hold the Image to Save It',close:'Close',
     // calculator
     cancel:'Cancel',delete:'Delete',clearAll:'Clear All',save:'Save',bust:'Bust',tapCards:'Tap the Cards You Have',
     zero:'The Zero: No Points Without Flip 7',minimum:'(Minimum 0)',bonus:'Flip 7 Bonus',bonusFull:'Flip 7! +15',
     saveClose:'Save and Close',saveNext:'Save and Next Player',entry:(name,r)=>`${name} · Round ${r}`,
     lucky:'Lucky',lucky13:'Lucky 13',number:n=>`Number ${n}`,times:'Times',dividedBy:'Divided by',plus:'Plus',minus:'Minus'
   },
-  // German: still the English texts, to be translated
+  // German
   de:{
-    langName:'Deutsch',locale:'en-GB',
+    langName:'Deutsch',locale:'de-DE',monthDot:false,
     // start screen
-    chooseGame:'Choose Your Game',original:'The Original',withA:'With A',vengeance:'Vengeance',brutalMode:'Brutal Mode',
-    archive:'Archive',language:'Language',
-    // game names: on screens, in the CSV and in file names
-    flip7:'Flip 7',withAVengeance:'With A Vengeance',fullVengeance:'Flip 7 With A Vengeance',
-    fileFlip7:'Flip 7',fileVengeance:'Flip 7 Vengeance',fileArchive:'Flip 7 Archive',
+    chooseGame:'Spiel auswählen',original:'Das Original',withA:'JETZT ERST RECHT',vengeance:'Voll Fies!',brutalMode:'Brutal Modus',
+    archive:'Archiv',language:'Sprache',
+    // game names
+    flip7:'Flip 7',withAVengeance:'Voll Fies!',
     // calculator or scoreboard
-    calculator:'Calculator',addUp:'Add Up One Hand',scoreboard:'Scoreboard',menu:'Menu',options:'Options',
-    playersRounds:(p,r)=>`${p} ${p===1?'Player':'Players'}, ${r} ${r===1?'Round':'Rounds'}`,playersTarget:(p,v)=>`${p} ${p===1?'Player':'Players'}, ${v} Points`,noPlayers:'No Players Yet',
+    calculator:'Rechner',addUp:'Summe Deiner Karten',scoreboard:'Tabelle',menu:'Menü',options:'Optionen',
+    playersRounds:(p,r)=>`${p===1?`1 Spieler`:`${p} Spieler`}, ${r===1?`1 Runde`:`${r} Runden`}`,playersTarget:(p,v)=>`${p===1?`1 Spieler`:`${p} Spieler`}, ${`${v} Punkte`}`,noPlayers:'Noch keine Spieler',
     // players
-    players:'Players',name:'Name',initials:'Initials',playerName:i=>`Player ${i} Name`,playerShort:i=>`Player ${i} Initials`,
-    playerDefault:i=>`Player ${i}`,removePlayer:i=>`Remove Player ${i}`,addPlayer:'Add Player',
-    endOfGame:'End of Game',numberOfRounds:'Number of Rounds',fewer:'Fewer Rounds',more:'More Rounds',
-    targetScore:'Target Score',lowerTarget:'Lower Target Score',higherTarget:'Higher Target Score',done:'Done',
+    players:'Spieler',name:'Name',initials:'Initialen',playerName:i=>`Spieler ${i} Name`,playerShort:i=>`Spieler ${i} Initialen`,
+    playerDefault:i=>`Spieler ${i}`,removePlayer:i=>`Entferne Spieler ${i}`,addPlayer:'Spieler hinzufügen',
+    endOfGame:'Spielende',numberOfRounds:'Anzahl der Runden',fewer:'Weniger Runden',more:'Mehr Runden',
+    targetScore:'Punktzahl',lowerTarget:'Punktzahl verringern',higherTarget:'Punktzahl erhöhen',done:'Fertig',
     // scoreboard
-    back:'Back',deleteGame:'Delete Game',score:'Score',saveImage:'Save as Image',saveCsv:'Save as CSV',
-    saveArchive:'Save to Archive',savedArchive:'Saved in Archive',newGame:'New Game',undo:'Undo',addPlayers:'Add Players',
-    roundOf:(r,n)=>`Round ${r} of ${n}`,roundTarget:(r,v)=>`Round ${r} · ${v} Points`,round:r=>`Round ${r}`,addScoreFor:name=>`Add Score for ${name}`,totalsUpTo:r=>`Totals up to Round ${r}`,
-    empty:'Empty',total:'Total',rank:'Rank',tie:names=>`Tie: ${names}`,wins:name=>`${name} Wins!`,title:'Title',
-    storageFull:'Storage Full',notSaved:'The Game Could Not Be Saved',ok:'OK',
+    back:'Zurück',deleteGame:'Spiel löschen',score:'Eintrag',saveImage:'Als Bild speichern',saveCsv:'Als CSV speichern',
+    saveArchive:'Im Archiv speichern',savedArchive:'Im Archiv gespeichert',newGame:'Neues Spiel',undo:'Rückgängig',addPlayers:'Spieler hinzufügen',
+    roundOf:(r,n)=>`Runde ${r} von ${n}`,roundTarget:(r,v)=>`Runde ${r} · ${v} Punkte`,round:r=>`Runde ${r}`,addScoreFor:name=>`Wert hinzufügen für ${name}`,totalsUpTo:r=>`Gesamtwert Runde ${r}`,
+    empty:'Leer',total:'Gesamt',rank:'Platz',tie:names=>`Unentschieden: ${names}`,wins:name=>`${name} gewinnt\u00a0!`,title:'Titel',
+    storageFull:'Speicher voll',notSaved:'Das Spiel konnte nicht gespeichert werden',ok:'OK',
     // archive
-    selectGames:'Select Games',selected:n=>`${n} ${n===1?'Game':'Games'} Selected`,select:'Select',selectAll:'Select All',deselectAll:'Deselect All',
-    noSaved:'No Saved Games Yet',tieShort:'Tie',points:v=>`${v} Points`,deleteRow:(title,date,time)=>`Delete ${title}, ${date}, ${time}`,
-    deleteSelected:'Delete Selected',import:'Import',export:'Export',
-    sure:'Are you sure ?',willDelete:n=>`${n} ${n===1?'Game':'Games'} Will Be Deleted`,no:'No',yes:'Yes',
-    cannotOpen:'Cannot Open This File',chooseFile:'Please Choose a .fl7 File',newer:'It Was Made with a Newer Version of This App',
-    noneAdded:'No Games Were Added',added:n=>`${n} ${n===1?'Game':'Games'} Added`,
-    already:n=>`${n} ${n===1?'Game':'Games'} Already in the Archive`,unreadable:n=>`${n} ${n===1?'Game':'Games'} Could Not Be Read`,
-    // image and CSV
-    pressHold:'Press and Hold the Image to Save It',close:'Close',game:'Game',date:'Date',time:'Time',roundWord:'Round',
+    selectGames:'Spiele auswählen',selected:n=>n===1?`1 Spiel ausgewählt`:`${n} Spiele ausgewählt`,select:'Auswählen',selectAll:'Alle auswählen',deselectAll:'Auswahl aufheben',
+    noSaved:'Noch keine gespeicherten Spiele',tieShort:'Unentschieden',points:v=>`${v} Punkte`,deleteRow:(title,date,time)=>`Lösche ${title}, ${date}, ${time}`,
+    deleteSelected:'Auswahl löschen',import:'Importieren',export:'Exportieren',
+    sure:'Bist Du sicher\u00a0?',willDelete:n=>n===1?`1 Spiel wird gelöscht`:`${n} Spiele werden gelöscht`,no:'Nein',yes:'Ja',
+    cannotOpen:'Datei kann nicht geöffnet werden',chooseFile:'Bitte wähle eine .fl7 Datei',newer:'Mit einer neueren Version dieser App erstellt',
+    noneAdded:'Es wurden keine Spiele hinzugefügt',added:n=>n===1?`1 Spiel hinzugefügt`:`${n} Spiele hinzugefügt`,
+    already:n=>n===1?`1 Spiel bereits im Archiv`:`${n} Spiele bereits im Archiv`,unreadable:n=>n===1?`1 Spiel konnte nicht gelesen werden`:`${n} Spiele konnten nicht gelesen werden`,
+    // image
+    pressHold:'Bild gedrückt halten zum Speichern',close:'Schließen',
     // calculator
-    cancel:'Cancel',delete:'Delete',clearAll:'Clear All',save:'Save',bust:'Bust',tapCards:'Tap the Cards You Have',
-    zero:'The Zero: No Points Without Flip 7',minimum:'(Minimum 0)',bonus:'Flip 7 Bonus',bonusFull:'Flip 7! +15',
-    saveClose:'Save and Close',saveNext:'Save and Next Player',entry:(name,r)=>`${name} · Round ${r}`,
-    lucky:'Lucky',lucky13:'Lucky 13',number:n=>`Number ${n}`,times:'Times',dividedBy:'Divided by',plus:'Plus',minus:'Minus'
+    cancel:'Abbrechen',delete:'Löschen',clearAll:'Zurücksetzen',save:'Speichern',bust:'Verzockt',tapCards:'Wähle Deine Karten aus',
+    zero:'Die Null: keine Punkte ohne Flip 7',minimum:'(Minimum 0)',bonus:'Flip 7 Bonus',bonusFull:'Flip 7! +15',
+    saveClose:'Speichern und schließen',saveNext:'Speichern und zum nächsten Spieler wechseln',entry:(name,r)=>`${name} · Runde ${r}`,
+    lucky:'Lucky',lucky13:'Lucky 13',number:n=>`Nummer ${n}`,times:'Mal',dividedBy:'Geteilt durch',plus:'Plus',minus:'Minus'
   }
 };
 /* Languages that will come later: shown in the menu, but cannot be chosen yet */
 const SOON=[['fr','Français'],['it','Italiano'],['es','Español']];
+/* Files (file names and what is written inside them, like the CSV) are always in English,
+   so names stay simple and files work the same in every language */
+const FILE={flip7:'Flip 7',vengeance:'Flip 7 With A Vengeance',nameFlip7:'Flip 7',nameVengeance:'Flip 7 Vengeance',archive:'Flip 7 Archive',
+  title:'Title',game:'Game',brutalMode:'Brutal Mode',yes:'Yes',no:'No',date:'Date',time:'Time',round:'Round',total:'Total',rank:'Rank'};
 let lang='en';
 try{const l=localStorage.getItem('flip7-language');if(Object.hasOwn(LANGS,l))lang=l}catch(e){}
 let T=LANGS[lang]; // the texts of the chosen language
@@ -750,7 +753,7 @@ function storeArchive(){try{localStorage.setItem('flip7-archive',JSON.stringify(
 let viewing=null; // the archived game on screen, or null for the running game
 const brutalNow=()=>viewing?viewing.brutal:brutal&&game==='vengeance';
 const gameTitle=name=>name==='vengeance'?T.withAVengeance:T.flip7;
-const dateOf=t=>new Intl.DateTimeFormat(T.locale,{day:'numeric',month:'short',year:'numeric'}).format(t);
+const dateOf=t=>new Intl.DateTimeFormat(T.locale,{day:'numeric',month:'short',year:'numeric'}).formatToParts(t).map(p=>p.type==='month'&&T.monthDot===false?p.value.replace(/\.$/,''):p.value).join(''); // monthDot false: "Dez" instead of "Dez."
 const timeOf=t=>new Intl.DateTimeFormat(T.locale,{hour:'2-digit',minute:'2-digit'}).format(t);
 
 /* Everything a scoreboard shows, for the running game as well as for an archived one */
@@ -819,6 +822,7 @@ function drawBoard(follow=true){
     $('toArchive').setAttribute('aria-label',saved?T.savedArchive:T.saveArchive);
     $('toArchive').disabled=saved;
   }
+  fitFooter();
   $('boardTitle').classList.remove('editing');
   if(!ps.length){
     $('boardTitle').textContent=T.scoreboard;
@@ -953,6 +957,7 @@ function drawArchive(){
   $('exportGames').disabled=selecting?!chosen.size:!archive.length;
   $('exportGames').classList.toggle('primary',selecting&&chosen.size>0);
   list.classList.toggle('selecting',selecting);
+  fitFooter();
   if(!archive.length){list.innerHTML=`<div class="empty">${T.noSaved}</div>`;return}
   let h='<div class="scroll">',day='';
   for(const a of archive){
@@ -1018,7 +1023,7 @@ const FORMAT=1;
 $('exportGames').addEventListener('click',()=>{
   if(!selecting)return setSelecting(true,true); // starts with all games selected
   const list=archive.filter(a=>chosen.has(a.id));if(!list.length)return;
-  const name=list.length===1?fileName(list[0].game,list[0].time):`${T.fileArchive} ${stamp(Date.now())}`;
+  const name=list.length===1?fileName(list[0].game,list[0].time):`${FILE.archive} ${stamp(Date.now())}`;
   shareFile(new File([JSON.stringify({app:'Flip 7 Score',format:FORMAT,games:list})],name+'.fl7',{type:'application/octet-stream'}),()=>{if(selecting)setSelecting(false)});
 });
 /* iPhones may grey out files with an unknown extension if the picker filters by type, so it shows all files and the content is checked here */
@@ -1139,7 +1144,7 @@ function round(x,l,t,w,h,r){x.moveTo(l+r,t);x.arcTo(l+w,t,l+w,t+h,r);x.arcTo(l+w
 const two=n=>String(n).padStart(2,'0');
 const isoDate=t=>{const d=new Date(t);return `${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}`};
 const stamp=t=>{const d=new Date(t);return `${isoDate(t)} ${two(d.getHours())}.${two(d.getMinutes())}`};
-const fileName=(name,t)=>`${name==='vengeance'?T.fileVengeance:T.fileFlip7} ${stamp(t)}`;
+const fileName=(name,t)=>`${name==='vengeance'?FILE.nameVengeance:FILE.nameFlip7} ${stamp(t)}`;
 /* Opens the share sheet ("Save Image", "Save to Files", messages ...). Must run directly in the tap, so nothing before it may wait. */
 function shareFile(file,done=()=>{},failed=()=>download(file)){
   if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).then(done).catch(e=>{if(e.name!=='AbortError')failed()});
@@ -1168,9 +1173,9 @@ function makeCsv(d,time){
     if(/^[=+\-@\t]/.test(v))v="'"+v; // never let a name or title be read as a formula
     return /[";\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
   };
-  const rows=[[T.title,d.title],[T.game,d.game==='vengeance'?T.fullVengeance:T.flip7],[T.brutalMode,d.brutal?T.yes:T.no],
-    [T.date,isoDate(time)],[T.time,timeOf(time)],[],
-    [T.roundWord,...d.ps.map(p=>p.name)],...Array.from({length:d.rounds},(_,i)=>[i+1,...d.ps.map(p=>p.values[i])]),[T.total,...d.ps.map(p=>p.total)],...(d.ps.length>1?[[T.rank,...ranks(d.ps.map(p=>p.total))]]:[])];
+  const d2=new Date(time),rows=[[FILE.title,d.title],[FILE.game,d.game==='vengeance'?FILE.vengeance:FILE.flip7],[FILE.brutalMode,d.brutal?FILE.yes:FILE.no],
+    [FILE.date,isoDate(time)],[FILE.time,`${two(d2.getHours())}:${two(d2.getMinutes())}`],[],
+    [FILE.round,...d.ps.map(p=>p.name)],...Array.from({length:d.rounds},(_,i)=>[i+1,...d.ps.map(p=>p.values[i])]),[FILE.total,...d.ps.map(p=>p.total)],...(d.ps.length>1?[[FILE.rank,...ranks(d.ps.map(p=>p.total))]]:[])];
   return '\ufeff'+rows.map(r=>r.map(cell).join(';')).join('\r\n')+'\r\n';
 }
 $('saveCsv').addEventListener('click',()=>{
@@ -1218,7 +1223,7 @@ function go(to,name,field=null,follow=true){
     $('score').classList.remove('bump'); // otherwise the animation would replay when the screen appears
     shown=null;build();draw();
   }
-  fit();
+  fit();fitFooter();
   if(!field)update();
 }
 $('start').addEventListener('click',e=>{const b=e.target.closest('.game');if(b)go('mode',b.dataset.game)});
@@ -1257,6 +1262,16 @@ $('brutal').addEventListener('click',()=>{
 drawSwitch();
 $('back').addEventListener('click',()=>viewing?toBoard():go('mode',game));
 
+/* Long words (other languages): if the buttons at the bottom don't fit, their text gets smaller until they do */
+function fitFooter(){
+  for(const f of document.querySelectorAll('main:not([hidden]) footer')){
+    f.style.fontSize='';f.classList.remove('tight');
+    if(f.scrollWidth<=f.clientWidth+.5)continue;
+    f.classList.add('tight');
+    for(let px=15.5;px>=11&&f.scrollWidth>f.clientWidth+.5;px-=.5)f.style.setProperty('--fs',px+'px');
+  }
+}
+addEventListener('resize',fitFooter);
 function replay(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
 
 let shown=null;
@@ -1298,6 +1313,7 @@ function draw(){
   $('bust').hidden=any||!entry||!!viewing;$('sum').hidden=!$('bust').hidden;
   $('bust').setAttribute('aria-pressed',!!st.bust);
   $('clear').disabled=!any&&!undo;
+  fitFooter();
   if(!entry)try{localStorage.setItem(g.key,JSON.stringify({numbers:list,mods:[...mods]}))}catch(e){}
 }
 
