@@ -459,7 +459,7 @@ footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
     <button id="clear">Clear All</button><button id="save" data-t="save">Save</button><button class="icon primary" id="next"></button></footer>
 </main>
 <script>
-const VERSION=50; // raise this number with every upload
+const VERSION=51; // raise this number with every upload
 const CACHE='flip7-app';
 const $=id=>document.getElementById(id);
 /* Shows one label, but reserves the room of all of them */
@@ -972,7 +972,8 @@ $('newGame').addEventListener('click',()=>{
   if(started(b)){
     // after a completed game the counter goes up by one (not when a game is given up halfway)
     const done=sheet().now<0;
-    Object.assign(b,{last:b.entries,lastId:b.archivedId,lastTitle:b.title,lastCounter:done?counter:null,entries:{},archivedId:null,title:''});
+    // the title carries over to the next game ("My Game <#>" becomes "My Game 43"), until it is changed
+    Object.assign(b,{last:b.entries,lastId:b.archivedId,lastTitle:b.title,lastCounter:done?counter:null,entries:{},archivedId:null});
     if(done){counter++;storeCounter()}
   }else if(b.last){
     if(b.lastCounter!==null){counter=b.lastCounter;storeCounter()} // "Undo" also takes the counter back
