@@ -173,13 +173,30 @@ tfoot .faint{color:color-mix(in srgb,var(--cream) 45%,var(--tile))}
 .fade.top{top:-1px;background:linear-gradient(var(--bg) 3px,transparent)} /* solid at the very edge, so no bright line shows through */
 .fade.bottom{bottom:-1px;background:linear-gradient(transparent,var(--bg) calc(100% - 3px))}
 .moreUp .fade.top,.moreDown .fade.bottom{opacity:1}
-.players{display:grid;grid-template-columns:36px 1fr 92px;gap:8px;align-items:center;font-size:15px;font-weight:600;color:var(--soft)}
-.colHeads{flex:none;padding:10px 0 5px}
+.colHeads{flex:none;display:grid;grid-template-columns:26px 1fr 92px;gap:8px;padding:10px 0 5px;font-size:15px;font-weight:600;color:var(--soft);cursor:pointer}
 .colHeads span+span+span{text-align:center}
+/* One row per player: swipe right to delete, hold and move to reorder, tap a field to edit */
+.players{display:flex;flex-direction:column}
+.prow{display:grid;grid-template-columns:26px 1fr 92px;gap:8px;align-items:center;padding:4px 6px;margin:0 -6px;border-radius:15px;position:relative;
+  touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.prow .num{font-size:14px;font-weight:700;color:var(--soft);text-align:center;font-variant-numeric:tabular-nums}
+.prow input{pointer-events:none} /* a tap on the row opens the field, so holding and swiping work everywhere */
+.prow input:focus{pointer-events:auto}
+.prow.swiping{background:var(--swc)}
+.prow.swiping input{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.25)}
+.prow.delArmed{outline:3px solid var(--cream);outline-offset:-3px}
+.prow.delArmed,.prow.delArmed .num,.prow.delArmed input,.prow.delArmed input::placeholder{color:#fff}
+.prow.lifted{z-index:3;background:var(--bg);box-shadow:0 10px 28px rgba(0,0,0,.5),inset 0 0 0 1.5px var(--line)}
+.prow.shift{transition:transform .18s ease}
+.prow.settle{transition:transform .15s ease,box-shadow .15s}
+.prow.gone{transition:height .2s ease,padding .2s ease,opacity .2s ease;opacity:0;overflow:hidden}
+.listTools{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:12px}
+.listTools .roundBtn{width:44px;height:44px;color:var(--cream)}
+.listTools .toolGap{width:12px}
 .roundBtn{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--soft);box-shadow:inset 0 0 0 1.5px var(--line)}
 .roundBtn:active{background:var(--tile)}
-#addPlayer{display:grid;margin:12px auto 0;color:var(--cream)}
 #addPlayer[hidden]{display:none}
+.roundBtn:disabled{opacity:.35}
 .endPart{flex:none;padding-top:18px}
 #options h2{font-size:21px;line-height:1.2;font-weight:800}
 .end{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -397,11 +414,17 @@ footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
   <section class="playerPart">
     <h1 data-t="players">Players</h1>
     <div class="playerFrame">
-      <div class="players colHeads" aria-hidden="true"><span></span><span data-t="name">Name</span><span data-t="initials">Initials</span></div>
+      <div class="colHeads" id="colHeads" aria-hidden="true"><span></span><span data-t="name">Name</span><span data-t="initials">Initials</span></div>
       <div class="listBox" id="listBox">
         <div class="playerScroll" id="playerPanel">
           <div class="players" id="players"></div>
-          <button class="roundBtn" id="addPlayer" aria-label="Add Player" data-ta="addPlayer"><svg class="i" width="22" height="22" aria-hidden="true"><use href="#i-plus"/></svg></button>
+          <div class="listTools">
+            <button class="roundBtn" id="addPlayer" aria-label="Add Player" data-ta="addPlayer"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-plus"/></svg></button>
+            <button class="roundBtn" id="clearPlayers" aria-label="Delete All Players"></button>
+            <span class="toolGap"></span>
+            <button class="roundBtn" id="savePlayers" aria-label="Save Player List" data-ta="savePlayers"><svg class="i" width="22" height="22" aria-hidden="true"><use href="#i-import"/></svg></button>
+            <button class="roundBtn" id="loadPlayers" aria-label="Load Player List" data-ta="loadPlayers"><svg class="i" width="22" height="22" aria-hidden="true"><use href="#i-export"/></svg></button>
+          </div>
         </div>
         <i class="fade top"></i><i class="fade bottom"></i>
       </div>
@@ -460,7 +483,7 @@ footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
     <button id="clear">Clear All</button><button id="save" data-t="save">Save</button><button class="icon primary" id="next"></button></footer>
 </main>
 <script>
-const VERSION=53; // raise this number with every upload
+const VERSION=54; // raise this number with every upload
 const CACHE='flip7-app';
 const $=id=>document.getElementById(id);
 /* Shows one label, but reserves the room of all of them */
@@ -491,7 +514,7 @@ const LANGS={
     playersRounds:(p,r)=>`${p} ${p===1?'Player':'Players'}, ${r} ${r===1?'Round':'Rounds'}`,playersTarget:(p,v)=>`${p} ${p===1?'Player':'Players'}, ${v} Points`,noPlayers:'No Players Yet',
     // players
     players:'Players',name:'Name',initials:'Initials',playerName:i=>`Player ${i} Name`,playerShort:i=>`Player ${i} Initials`,
-    playerDefault:i=>`Player ${i}`,removePlayer:i=>`Remove Player ${i}`,addPlayer:'Add Player',
+    playerDefault:i=>`Player ${i}`,addPlayer:'Add Player',deleteAll:'Delete All Players',savePlayers:'Save Player List',loadPlayers:'Load Player List',
     endOfGame:'End of Game',numberOfRounds:'Number of Rounds',fewer:'Fewer Rounds',more:'More Rounds',
     targetScore:'Target Score',lowerTarget:'Lower Target Score',higherTarget:'Higher Target Score',done:'Done',
     // scoreboard
@@ -529,7 +552,7 @@ const LANGS={
     playersRounds:(p,r)=>`${p===1?`1 Spieler`:`${p} Spieler`}, ${r===1?`1 Runde`:`${r} Runden`}`,playersTarget:(p,v)=>`${p===1?`1 Spieler`:`${p} Spieler`}, ${`${v} Punkte`}`,noPlayers:'Noch keine Spieler',
     // players
     players:'Spieler',name:'Name',initials:'Initialen',playerName:i=>`Spieler ${i} Name`,playerShort:i=>`Spieler ${i} Initialen`,
-    playerDefault:i=>`Spieler ${i}`,removePlayer:i=>`Entferne Spieler ${i}`,addPlayer:'Spieler hinzufügen',
+    playerDefault:i=>`Spieler ${i}`,addPlayer:'Spieler hinzufügen',deleteAll:'Delete All Players',savePlayers:'Save Player List',loadPlayers:'Load Player List',
     endOfGame:'Spielende',numberOfRounds:'Anzahl Runden',fewer:'Weniger Runden',more:'Mehr Runden',
     targetScore:'Punktzahl',lowerTarget:'Punktzahl verringern',higherTarget:'Punktzahl erhöhen',done:'Fertig',
     // scoreboard
@@ -648,11 +671,13 @@ const shortFor=(p,i)=>p.name.trim()?suggest(p.name):String(i+1);
 /* All rows take part. "slot" is the player's id. */
 const activePlayers=()=>options.players.map((p,i)=>({slot:p.id,name:p.name.trim()||T.playerDefault(i+1),short:p.short.trim()||shortFor(p,i)}));
 
+let removedAll=null; // the list before "Delete All", for "Undo"
 function drawPlayers(){
-  $('players').innerHTML=options.players.map((p,i)=>`<button class="roundBtn" data-remove="${p.id}" aria-label="${T.removePlayer(i+1)}">${icon('minus',22)}</button>
+  $('players').innerHTML=options.players.map((p,i)=>`<div class="prow" data-id="${p.id}"><span class="num" aria-hidden="true">${i+1}</span>
   <input data-i="${i}" data-f="name" maxlength="14" aria-label="${T.playerName(i+1)}" value="${clean(p.name)}" placeholder="${clean(T.playerDefault(i+1))}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words" enterkeyhint="next">
-  <input class="short" data-i="${i}" data-f="short" maxlength="3" aria-label="${T.playerShort(i+1)}" value="${clean(p.short)}" placeholder="${clean(shortFor(p,i))}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters" enterkeyhint="next">`).join('');
+  <input class="short" data-i="${i}" data-f="short" maxlength="3" aria-label="${T.playerShort(i+1)}" value="${clean(p.short)}" placeholder="${clean(shortFor(p,i))}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters" enterkeyhint="next"></div>`).join('');
   $('addPlayer').hidden=options.players.length>=MAXPLAYERS;
+  drawClearAll();
   if(!$('options').hidden)drawFades();
 }
 drawPlayers();
@@ -662,20 +687,137 @@ $('players').addEventListener('input',e=>{
   if(f==='name')$('players').querySelector(`[data-i="${i}"][data-f=short]`).placeholder=shortFor(p,+i);
   storeOptions();
 });
-/* Minus: removes the row, with two taps like the trash buttons */
-$('players').addEventListener('click',e=>{
-  const b=e.target.closest('[data-remove]');if(!b)return;
-  twoTaps(b,()=>{
-    const panel=$('playerPanel'),top=panel.scrollTop;
-    options.players=options.players.filter(p=>p.id!==+b.dataset.remove);storeOptions();drawPlayers();panel.scrollTop=top;drawFades();
-  });
+/* ---------- Gestures on a player row ----------
+   Tap: edit the field under the finger. Swipe right (starting in the first third): the row turns red,
+   reaching the last third arms it, letting go deletes it. Hold still for a moment, then move: reorder. */
+let rowGesture=null,rowTapBlocked=false;
+const ROWRED=[240,68,63];
+function rowColour(f,tile){ // from the field colour to red
+  const t=.25+.75*f;
+  return `rgb(${tile.map((v,i)=>Math.round(v+(ROWRED[i]-v)*t)).join(',')})`;
+}
+$('players').addEventListener('pointerdown',e=>{
+  const row=e.target.closest('.prow');
+  if(!row||e.button||rowGesture||(e.target.tagName==='INPUT'&&e.target===document.activeElement))return;
+  const r=row.getBoundingClientRect();
+  rowGesture={row,pid:e.pointerId,x0:e.clientX,y0:e.clientY,y:e.clientY,left:r.left,w:r.width,mode:null,
+    canSwipe:e.clientX-r.left<r.width/3,timer:setTimeout(()=>startDrag(),420)};
 });
+$('players').addEventListener('pointermove',e=>{
+  const g=rowGesture;if(!g||e.pointerId!==g.pid)return;
+  const dx=e.clientX-g.x0,dy=e.clientY-g.y0;g.y=e.clientY;
+  if(!g.mode){
+    if(Math.abs(dx)<8&&Math.abs(dy)<8)return;
+    clearTimeout(g.timer);
+    if(g.canSwipe&&dx>0&&Math.abs(dx)>Math.abs(dy)){
+      g.tile=(getComputedStyle(g.row.querySelector('input')).backgroundColor.match(/\d+/g)||[58,53,111]).slice(0,3).map(Number);
+      g.mode='swipe';g.row.classList.add('swiping');try{g.row.setPointerCapture(g.pid)}catch(x){}
+    }else{rowGesture=null;return} // a scroll
+  }
+  if(g.mode==='swipe'){
+    g.armed=e.clientX-g.left>=g.w*2/3;
+    const start=g.x0-g.left,f=g.armed?1:Math.min(1,Math.max(0,(e.clientX-g.left-start)/(g.w*2/3-start)));
+    g.row.style.setProperty('--swc',g.armed?`rgb(${ROWRED})`:rowColour(f,g.tile));
+    g.row.classList.toggle('delArmed',g.armed);
+  }else if(g.mode==='drag')moveDrag();
+});
+function endRowGesture(e,cancel){
+  const g=rowGesture;if(!g||(e&&e.pointerId!==g.pid))return;
+  clearTimeout(g.timer);rowGesture=null;
+  if(g.mode){rowTapBlocked=true;setTimeout(()=>rowTapBlocked=false,350)}
+  if(g.mode==='swipe'){
+    g.row.classList.remove('swiping','delArmed');g.row.style.removeProperty('--swc');
+    if(g.armed&&!cancel)deleteRow(g.row);
+  }else if(g.mode==='drag')drop(g,cancel);
+}
+$('players').addEventListener('pointerup',e=>endRowGesture(e,false));
+$('players').addEventListener('pointercancel',e=>endRowGesture(e,true));
+/* While dragging or swiping, the list must not scroll */
+$('playerPanel').addEventListener('touchmove',e=>{if(rowGesture&&rowGesture.mode)e.preventDefault()},{passive:false});
+/* Tap on a row: open the field under the finger (the number opens the name) */
+$('players').addEventListener('click',e=>{
+  const row=e.target.closest('.prow');if(!row||rowTapBlocked||e.target.tagName==='INPUT')return;
+  const fields=[...row.querySelectorAll('input')];
+  const f=fields.find(x=>{const r=x.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right})||fields[0];
+  f.focus();const n=f.value.length;try{f.setSelectionRange(n,n)}catch(x){}
+});
+function deleteRow(row){
+  const id=+row.dataset.id,panel=$('playerPanel'),top=panel.scrollTop;
+  row.style.height=row.offsetHeight+'px';void row.offsetHeight;
+  row.classList.add('gone');row.style.height='0px';row.style.paddingTop=row.style.paddingBottom='0px';
+  setTimeout(()=>{
+    options.players=options.players.filter(p=>p.id!==id);storeOptions();drawPlayers();panel.scrollTop=top;drawFades();
+  },210);
+}
+/* Reordering: the held row follows the finger, the others make room */
+function startDrag(){
+  const g=rowGesture;if(!g||g.mode)return;
+  g.mode='drag';try{g.row.setPointerCapture(g.pid)}catch(x){}
+  if(document.activeElement&&document.activeElement.tagName==='INPUT')document.activeElement.blur();
+  g.rows=[...$('players').querySelectorAll('.prow')];g.from=g.to=g.rows.indexOf(g.row);
+  g.step=g.rows.length>1?g.rows[1].offsetTop-g.rows[0].offsetTop:g.row.offsetHeight;
+  g.scroll0=$('playerPanel').scrollTop;
+  g.row.classList.add('lifted');
+  for(const r of g.rows)if(r!==g.row)r.classList.add('shift');
+  moveDrag();autoScroll();
+}
+function moveDrag(){
+  const g=rowGesture;if(!g||g.mode!=='drag')return;
+  const panel=$('playerPanel'),dy=g.y-g.y0+(panel.scrollTop-g.scroll0);
+  g.row.style.transform=`translateY(${dy}px) scale(1.02)`;
+  g.to=Math.max(0,Math.min(g.rows.length-1,Math.round(g.from+dy/g.step)));
+  g.rows.forEach((r,j)=>{
+    if(r===g.row)return;
+    const shift=g.from<j&&j<=g.to?-g.step:g.to<=j&&j<g.from?g.step:0;
+    r.style.transform=shift?`translateY(${shift}px)`:'';
+  });
+}
+function autoScroll(){ // near the top or bottom edge, the list scrolls by itself
+  const g=rowGesture;if(!g||g.mode!=='drag')return;
+  const panel=$('playerPanel'),r=panel.getBoundingClientRect(),edge=44;
+  const v=g.y<r.top+edge?-Math.ceil((r.top+edge-g.y)/6):g.y>r.bottom-edge?Math.ceil((g.y-r.bottom+edge)/6):0;
+  if(v){const before=panel.scrollTop;panel.scrollTop+=v;if(panel.scrollTop!==before)moveDrag()}
+  requestAnimationFrame(autoScroll);
+}
+function drop(g,cancel){
+  const to=cancel?g.from:g.to,panel=$('playerPanel'),top=panel.scrollTop;
+  g.row.classList.add('settle');
+  g.row.style.transform=`translateY(${(to-g.from)*g.step+(panel.scrollTop-g.scroll0)*0}px)`;
+  setTimeout(()=>{
+    if(to!==g.from){const[p]=options.players.splice(g.from,1);options.players.splice(to,0,p);storeOptions()}
+    drawPlayers();panel.scrollTop=top;drawFades();
+  },160);
+}
 /* Plus: a new row at the end */
 $('addPlayer').addEventListener('click',()=>{
   if(options.players.length>=MAXPLAYERS)return;
-  options.players.push({id:options.nextId++,name:'',short:''});storeOptions();drawPlayers();
+  options.players.push({id:options.nextId++,name:'',short:''});removedAll=null;storeOptions();drawPlayers();
   const panel=$('playerPanel');panel.scrollTop=panel.scrollHeight;drawFades();
 });
+/* Delete all: two taps; then the button offers "Undo" until a player is added */
+function drawClearAll(){
+  const b=$('clearPlayers'),undo=!!removedAll;
+  b.innerHTML=icon(undo?'undo':'bin',undo?24:22);
+  b.setAttribute('aria-label',undo?T.undo:T.deleteAll);
+  b.disabled=!undo&&!options.players.length;
+}
+$('clearPlayers').addEventListener('click',()=>{
+  const b=$('clearPlayers');
+  if(removedAll){options.players=removedAll;removedAll=null;storeOptions();drawPlayers();drawFades();return}
+  twoTaps(b,()=>{removedAll=options.players;options.players=[];storeOptions();drawPlayers();drawFades()});
+});
+/* Save and load a player list: still to come */
+$('savePlayers').addEventListener('click',()=>{});
+$('loadPlayers').addEventListener('click',()=>{});
+/* The column heads: a tap scrolls to the top, a double tap to the end */
+{
+  let last=0;
+  $('colHeads').addEventListener('click',()=>{
+    const panel=$('playerPanel'),now=Date.now(),double=now-last<350;
+    last=double?0:now;
+    panel.scrollTo({top:double?panel.scrollHeight:0,behavior:'smooth'});
+  });
+}
 function drawFades(){
   const sc=$('playerPanel'),box=$('listBox');
   box.classList.toggle('moreUp',sc.scrollTop>1);
