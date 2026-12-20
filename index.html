@@ -482,7 +482,7 @@ footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
     <button id="clear">Clear All</button><button id="save" data-t="save">Save</button><button class="icon primary" id="next"></button></footer>
 </main>
 <script>
-const VERSION=55; // raise this number with every upload
+const VERSION=56; // raise this number with every upload
 const CACHE='flip7-app';
 const $=id=>document.getElementById(id);
 /* Shows one label, but reserves the room of all of them */
@@ -689,7 +689,7 @@ $('players').addEventListener('input',e=>{
 /* ---------- Gestures on a player row ----------
    Tap: edit the field under the finger. Swipe right (starting in the first third): the row turns red,
    reaching the last third arms it, letting go deletes it. Hold still for a moment, then move: reorder. */
-let rowGesture=null,rowTapBlocked=false;
+let rowGesture=null,rowTapBlocked=false,rowBusy=false; // rowBusy: a row is still moving into place
 const ROWRED=[240,68,63];
 function rowColour(f,tile){ // from the field colour to red
   const t=.25+.75*f;
@@ -697,7 +697,8 @@ function rowColour(f,tile){ // from the field colour to red
 }
 $('players').addEventListener('pointerdown',e=>{
   const row=e.target.closest('.prow');
-  if(!row||e.button||rowGesture||(e.target.tagName==='INPUT'&&e.target===document.activeElement))return;
+  if(!row||e.button||rowBusy||(e.target.tagName==='INPUT'&&e.target===document.activeElement))return;
+  if(rowGesture)resetRows(); // a gesture that never ended properly
   const r=row.getBoundingClientRect();
   rowGesture={row,pid:e.pointerId,x0:e.clientX,y0:e.clientY,y:e.clientY,left:r.left,w:r.width,mode:null,
     canSwipe:e.clientX-r.left<r.width/3,timer:setTimeout(()=>startDrag(),420)};
@@ -729,28 +730,36 @@ function endRowGesture(e,cancel){
     if(g.armed&&!cancel)deleteRow(g.row);
   }else if(g.mode==='drag')drop(g,cancel);
 }
-$('players').addEventListener('pointerup',e=>endRowGesture(e,false));
-$('players').addEventListener('pointercancel',e=>endRowGesture(e,true));
+// listened to on the whole page: the row under the finger may have been redrawn meanwhile
+document.addEventListener('pointerup',e=>endRowGesture(e,false),true);
+document.addEventListener('pointercancel',e=>endRowGesture(e,true),true);
+/* Back to a clean list: no lifted, shifted or red rows, no gesture going on */
+function resetRows(){
+  if(rowGesture)clearTimeout(rowGesture.timer);
+  rowGesture=null;rowBusy=false;drawPlayers();
+}
 /* While dragging or swiping, the list must not scroll */
 $('playerPanel').addEventListener('touchmove',e=>{if(rowGesture&&rowGesture.mode)e.preventDefault()},{passive:false});
 /* Tap on a row: open the field under the finger (the number opens the name) */
 $('players').addEventListener('click',e=>{
-  const row=e.target.closest('.prow');if(!row||rowTapBlocked||e.target.tagName==='INPUT')return;
+  const row=e.target.closest('.prow');if(!row||rowTapBlocked||rowBusy||e.target.tagName==='INPUT')return;
   const fields=[...row.querySelectorAll('input')];
   const f=fields.find(x=>{const r=x.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right})||fields[0];
   f.focus();const n=f.value.length;try{f.setSelectionRange(n,n)}catch(x){}
 });
 function deleteRow(row){
   const id=+row.dataset.id,panel=$('playerPanel'),top=panel.scrollTop;
+  rowBusy=true;
   row.style.height=row.offsetHeight+'px';void row.offsetHeight;
   row.classList.add('gone');row.style.height='0px';row.style.paddingTop=row.style.paddingBottom='0px';
   setTimeout(()=>{
-    options.players=options.players.filter(p=>p.id!==id);storeOptions();drawPlayers();panel.scrollTop=top;drawFades();
+    options.players=options.players.filter(p=>p.id!==id);storeOptions();rowBusy=false;drawPlayers();panel.scrollTop=top;drawFades();
   },210);
 }
 /* Reordering: the held row follows the finger, the others make room */
 function startDrag(){
   const g=rowGesture;if(!g||g.mode)return;
+  if(!g.row.isConnected){resetRows();return}
   g.mode='drag';try{g.row.setPointerCapture(g.pid)}catch(x){}
   if(document.activeElement&&document.activeElement.tagName==='INPUT')document.activeElement.blur();
   g.rows=[...$('players').querySelectorAll('.prow')];g.from=g.to=g.rows.indexOf(g.row);
@@ -780,11 +789,11 @@ function autoScroll(){ // near the top or bottom edge, the list scrolls by itsel
 }
 function drop(g,cancel){
   const to=cancel?g.from:g.to,panel=$('playerPanel'),top=panel.scrollTop;
-  g.row.classList.add('settle');
+  rowBusy=true;g.row.classList.add('settle');
   g.row.style.transform=`translateY(${(to-g.from)*g.step+(panel.scrollTop-g.scroll0)*0}px)`;
   setTimeout(()=>{
     if(to!==g.from){const[p]=options.players.splice(g.from,1);options.players.splice(to,0,p);storeOptions()}
-    drawPlayers();panel.scrollTop=top;drawFades();
+    rowBusy=false;drawPlayers();panel.scrollTop=top;drawFades();
   },160);
 }
 /* Plus: a new row at the end */
@@ -1452,7 +1461,7 @@ function go(to,name,field=null,follow=true){
     $('modeBrutal').hidden=!(brutal&&game==='vengeance');
     $('modePlayers').textContent=n?options.end==='target'?T.playersTarget(n,options.target):T.playersRounds(n,options.rounds):T.noPlayers;
   }
-  if(to==='options'){optionsFrom=[from,game];$('options').scrollTop=0;drawFades()}
+  if(to==='options'){optionsFrom=[from,game];$('options').scrollTop=0;resetRows();drawFades()}
   if(to==='board')drawBoard(follow);
   if(to==='archive')drawArchive();
   if(to==='app'){
