@@ -327,6 +327,13 @@ footer.tight{gap:4px!important}footer.tight button{padding:0 5px!important}foote
 footer .primary{background:var(--gold);color:var(--ink);box-shadow:none}
 footer .primary:active{background:#ffe98f}
 footer .primary:disabled{background:var(--gold)}
+/* "Score" swiped to the right: Bust All. The colour goes from gold to red, armed shows an outline */
+#score1{touch-action:none;transition:outline-color .12s}
+#score1.swiping{transition:none}
+#score1.armed{outline:3px solid var(--cream);outline-offset:3px}
+/* the round that was just set to bust all flashes red */
+tr.bustAll>*{animation:bustAll .6s ease-out}
+@keyframes bustAll{0%,45%{background:#c8384a;color:#fff}}
 footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
 @media (max-width:389px){.choice{font-size:16px;gap:9px}.end .stepper button{width:44px}.end .stepper output{width:44px}footer{gap:6px}footer button{font-size:15px}footer .icon{flex-basis:45px}footer .fit{padding:0 11px}}
 
@@ -412,7 +419,7 @@ footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
   <footer>
     <button class="icon" id="boardMenu" aria-label="Back" data-ta="back"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-back"/></svg></button>
     <button class="icon" id="deleteGame" aria-label="Delete Game" data-ta="deleteGame"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-bin"/></svg></button><span class="gap" id="boardGap"></span>
-    <button class="primary" id="score1" data-t="score">Score</button>
+    <button class="primary" id="score1">Score</button>
     <button class="icon primary" id="saveImage" aria-label="Save as Image" data-ta="saveImage"><svg class="i" width="27" height="27" aria-hidden="true"><use href="#i-image"/></svg></button>
     <button class="icon primary" id="saveCsv" aria-label="Save as CSV" data-ta="saveCsv"><svg class="i" width="31" height="31" aria-hidden="true"><use href="#i-csv"/></svg></button>
     <button class="icon primary" id="toArchive"></button>
@@ -449,7 +456,7 @@ footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
     <button id="clear">Clear All</button><button id="save" data-t="save">Save</button><button class="icon primary" id="next"></button></footer>
 </main>
 <script>
-const VERSION=46; // raise this number with every upload
+const VERSION=47; // raise this number with every upload
 const CACHE='flip7-app';
 const $=id=>document.getElementById(id);
 /* Shows one label, but reserves the room of all of them */
@@ -480,7 +487,7 @@ const LANGS={
     endOfGame:'End of Game',numberOfRounds:'Number of Rounds',fewer:'Fewer Rounds',more:'More Rounds',
     targetScore:'Target Score',lowerTarget:'Lower Target Score',higherTarget:'Higher Target Score',done:'Done',
     // scoreboard
-    back:'Back',deleteGame:'Delete Game',score:'Score',saveImage:'Save as Image',saveCsv:'Save as CSV',
+    back:'Back',deleteGame:'Delete Game',score:'Score',bustAll:'Bust All',saveImage:'Save as Image',saveCsv:'Save as CSV',
     saveArchive:'Save to Archive',savedArchive:'Saved in Archive',newGame:'New Game',undo:'Undo',addPlayers:'Add Players',
     roundOf:(r,n)=>`Round ${r} of ${n}`,roundTarget:(r,v)=>`Round ${r} · ${v} Points`,round:r=>`Round ${r}`,addScoreFor:name=>`Add Score for ${name}`,totalsUpTo:r=>`Totals up to Round ${r}`,
     empty:'Empty',total:'Total',rank:'Rank',tie:names=>`Tie: ${names}`,wins:name=>`${name} Wins!`,title:'Title',
@@ -518,7 +525,7 @@ const LANGS={
     endOfGame:'Spielende',numberOfRounds:'Anzahl Runden',fewer:'Weniger Runden',more:'Mehr Runden',
     targetScore:'Punktzahl',lowerTarget:'Punktzahl verringern',higherTarget:'Punktzahl erhöhen',done:'Fertig',
     // scoreboard
-    back:'Zurück',deleteGame:'Spiel löschen',score:'Eintrag',saveImage:'Als Bild speichern',saveCsv:'Als CSV speichern',
+    back:'Zurück',deleteGame:'Spiel löschen',score:'Eintrag',bustAll:'Bust All',saveImage:'Als Bild speichern',saveCsv:'Als CSV speichern',
     saveArchive:'Im Archiv speichern',savedArchive:'Im Archiv gespeichert',newGame:'Neues Spiel',undo:'Rückgängig',addPlayers:'Spieler hinzufügen',
     roundOf:(r,n)=>`Runde ${r} von ${n}`,roundTarget:(r,v)=>`Runde ${r} · ${v} Punkte`,round:r=>`Runde ${r}`,addScoreFor:name=>`Wert hinzufügen für ${name}`,totalsUpTo:r=>`Gesamtwert Runde ${r}`,
     empty:'Leer',total:'Summe',rank:'Platz',tie:names=>`Unentschieden: ${names}`,wins:name=>`${name} gewinnt\u00a0!`,title:'Titel',
@@ -803,6 +810,7 @@ function minColumn(ps){
   measure.font='800 16px ui-rounded,"SF Pro Rounded",system-ui,sans-serif';
   return Math.max(54,Math.ceil(Math.max(0,...ps.map(p=>measure.measureText(p.short).width)))+12);
 }
+let swipe=null,swiped=false; // the swipe on "Score" (see below)
 function drawBoard(follow=true){
   const d=sheet(),{ps,rounds:n,now,latest,winners}=d,wrap=$('boardWrap'),b=viewing?null:boards[game],done=winners.length>0;
   if(picked!==null&&picked>latest)picked=null;
@@ -813,6 +821,7 @@ function drawBoard(follow=true){
   $('deleteGame').hidden=!viewing;
   $('boardGap').hidden=!viewing&&ps.length>0&&!done;
   $('score1').hidden=!!viewing||!ps.length||done;
+  if(!swipe)label($('score1'),T.score,[T.score,T.bustAll]);
   for(const id of ['saveImage','saveCsv'])$(id).hidden=!done;
   $('toArchive').hidden=!done||!!viewing;
   $('newGame').hidden=!!viewing;
@@ -884,9 +893,56 @@ $('boardWrap').addEventListener('click',e=>{
 });
 /* "Score": the first round that is not complete, and there the first player without a value */
 $('score1').addEventListener('click',()=>{
+  if(swiped){swiped=false;return} // the end of a swipe is no tap
   const d=sheet(),p=d.ps.find(p=>p.values[d.now]===null);
   if(p)go('app',game,{slot:p.slot,round:d.now,pos:scrollPos(),current:true});
 });
+/* Swiping "Score" to the right: a bust for every player in the current round (values already there are replaced).
+   Start in the first third, arm by reaching the last third, let go to do it; going back or letting go earlier cancels. */
+const GOLD=[255,216,74],ORANGE=[255,138,46],RED=[240,68,63];
+function swipeColour(f){ // f: 0 = gold, 1 = red, through orange
+  const[a,b,t]=f<.5?[GOLD,ORANGE,f*2]:[ORANGE,RED,f*2-1];
+  return `rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')})`;
+}
+function endSwipe(){
+  const b=$('score1');
+  b.classList.remove('swiping','armed');b.style.background='';b.style.color='';
+  swipe=null;label(b,T.score,[T.score,T.bustAll]);
+}
+$('score1').addEventListener('pointerdown',e=>{
+  const b=$('score1'),r=b.getBoundingClientRect();
+  if(e.button||e.clientX-r.left>r.width/3)return; // only from the first third
+  swipe={id:e.pointerId,x0:e.clientX,left:r.left,w:r.width,on:false,armed:false};
+  try{b.setPointerCapture(e.pointerId)}catch(x){}
+});
+$('score1').addEventListener('pointermove',e=>{
+  if(!swipe||e.pointerId!==swipe.id)return;
+  const b=$('score1'),dx=e.clientX-swipe.x0;
+  if(!swipe.on){
+    if(dx<8)return; // small movements still count as a tap
+    swipe.on=true;b.classList.add('swiping');label(b,T.bustAll,[T.score,T.bustAll]);
+  }
+  const start=swipe.x0-swipe.left,f=Math.min(1,Math.max(0,(e.clientX-swipe.left-start)/(swipe.w*2/3-start)));
+  b.style.background=swipeColour(f);b.style.color=f>.6?'#fff':'';
+  swipe.armed=e.clientX-swipe.left>=swipe.w*2/3;
+  b.classList.toggle('armed',swipe.armed);
+});
+$('score1').addEventListener('pointerup',e=>{
+  if(!swipe||e.pointerId!==swipe.id)return;
+  const{on,armed}=swipe;
+  if(on)swiped=true,setTimeout(()=>swiped=false,400);
+  endSwipe();
+  if(armed)bustAll();
+});
+$('score1').addEventListener('pointercancel',()=>{if(swipe)endSwipe()});
+function bustAll(){
+  const d=sheet(),b=boards[game],round=d.now;
+  if(round<0||!d.ps.length)return;
+  for(const p of d.ps)(b.entries[p.slot]||(b.entries[p.slot]=[]))[round]={n:[],m:[]};
+  b.last=null;picked=null;saveBoard();drawBoard();
+  const row=$('boardWrap').querySelectorAll('tbody tr')[round];
+  if(row)replay(row,'bustAll');
+}
 $('newGame').addEventListener('click',()=>{
   const b=boards[game];
   if(started(b)){
