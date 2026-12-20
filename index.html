@@ -459,7 +459,7 @@ footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
     <button id="clear">Clear All</button><button id="save" data-t="save">Save</button><button class="icon primary" id="next"></button></footer>
 </main>
 <script>
-const VERSION=49; // raise this number with every upload
+const VERSION=50; // raise this number with every upload
 const CACHE='flip7-app';
 const $=id=>document.getElementById(id);
 /* Shows one label, but reserves the room of all of them */
@@ -756,6 +756,11 @@ const minus=v=>String(v).replace('-','−');
    {id, time, title, game, brutal, rounds, players:[{name,short}], entries:[one list per player]} */
 let archive=load('flip7-archive',[]);
 archive=(Array.isArray(archive)?archive:[]).filter(a=>a&&GAMES[a.game]&&Array.isArray(a.players)&&Array.isArray(a.entries));
+// version 49 kept the counter in archived titles as "<3>": once, turn it into plain text
+if(!load('flip7-plain-titles',false)){
+  for(const a of archive)if(typeof a.title==='string')a.title=a.title.replace(/<(\d{1,9})>/,(m,n)=>String(+n));
+  store('flip7-archive',archive);store('flip7-plain-titles',true);
+}
 const ROMAN=['I','II','III','IV','V','VI','VII','VIII'];
 /* 1 for the best; equal values share a rank, and the next one is skipped */
 const ranks=sums=>sums.map(v=>1+sums.filter(x=>x>v).length);
@@ -767,16 +772,16 @@ const brutalNow=()=>viewing?viewing.brutal:brutal&&game==='vengeance';
 const gameTitle=name=>name==='vengeance'?T.withAVengeance:T.flip7;
 
 /* ---------- Game counter, shared by both games ----------
-   A title can hold the counter once: "Game #<3>" shows as "Game #3". The running game keeps "<#>" in its title,
-   which always shows the counter's current value; when the game is archived, the number is written in ("<3>").
-   Only the first <number> (or <#>) of a title is the counter, anything after it is plain text. */
+   The running game's title can hold the counter once: edited as "Game #<3>", shown as "Game #3".
+   It is stored as "<#>", which always shows the counter's current value. Only the first <number> counts.
+   Archived games have plain titles: the number is written in as text when the game is archived ("Game #3"). */
 const LIVE='<#>',TOKEN=/<#>|<(\d{1,9})>/;
 let counter=Math.max(0,Math.min(999999999,parseInt(load('flip7-counter',1))||1));
 const storeCounter=()=>store('flip7-counter',counter);
 const defaultTitle=()=>T.gameName.replace('{n}',LIVE); // an empty title of a running game means this
 const showTitle=raw=>raw.replace(TOKEN,(m,n)=>n===undefined?String(counter):String(+n)); // as seen
 const editTitle=raw=>raw.replace(TOKEN,(m,n)=>`<${n===undefined?counter:+n}>`); // as edited
-const freezeTitle=raw=>raw.replace(TOKEN,(m,n)=>`<${n===undefined?counter:+n}>`); // as archived
+const freezeTitle=raw=>raw.replace(TOKEN,(m,n)=>String(n===undefined?counter:+n)); // as archived: plain text
 const dateOf=t=>new Intl.DateTimeFormat(T.locale,{day:'numeric',month:'short',year:'numeric'}).formatToParts(t).map(p=>p.type==='month'&&T.monthDot===false?p.value.replace(/\.$/,''):p.value).join(''); // monthDot false: "Dez" instead of "Dez."
 const timeOf=t=>new Intl.DateTimeFormat(T.locale,{hour:'2-digit',minute:'2-digit'}).format(t);
 
@@ -809,7 +814,7 @@ function sheet(a=viewing){
   // an archived game without a title (older versions) shows the result; a running one the default game name
   const raw=a?a.title||'':boards[name].title||defaultTitle();
   const latest=Math.max(-1,...ps.map(p=>p.values.reduce((x,v,i)=>v===null?x:i,-1))); // last round with at least one value
-  return{ps,rounds,now,latest,winners,result,raw,title:raw?showTitle(raw):result,game:name,brutal:hard,target};
+  return{ps,rounds,now,latest,winners,result,raw,title:a?raw||result:showTitle(raw),game:name,brutal:hard,target};
 }
 /* The finished game in the form it is archived */
 const record=d=>({game:d.game,brutal:d.brutal,rounds:d.rounds,...(d.target?{target:d.target}:{}),players:d.ps.map(p=>({name:p.name,short:p.short})),entries:d.ps.map(p=>p.entries.slice(0,d.rounds))});
@@ -995,32 +1000,27 @@ function liveTitle(t){
   const live=t.replace(TOKEN,LIVE);
   return live===defaultTitle()?'':live;
 }
+/* Archived games: the title is just text. The running game: a number in <> becomes the counter's value.
+   An archived game and the running game never change each other's title. */
 function setTitle(text){
-  const t=text.trim().slice(0,TITLE),m=t.match(TOKEN);
+  const t=text.trim().slice(0,TITLE);
+  if(viewing){
+    const copy=archive.find(a=>a.id===viewing.id);
+    if(copy){copy.title=t;storeArchive()}
+    return;
+  }
+  const m=t.match(TOKEN);
   if(m&&m[1]!==undefined){counter=+m[1];storeCounter()} // the counter takes the number, whatever it is
-  const id=viewing?viewing.id:boards[game].archivedId;
-  if(!viewing)boards[game].title=t?liveTitle(t):'';
-  // the running game and its copy in the archive keep the same title
-  const copy=archive.find(a=>a.id===id);
-  if(copy){copy.title=viewing?freezeTitle(t):freezeTitle(sheet().raw);storeArchive()}
-  if(viewing)for(const[name,b]of Object.entries(boards)){
-    if(b.archivedId===id)b.title=t?liveTitle(t):'';else if(b.lastId===id)b.lastTitle=t?liveTitle(t):'';else continue;
-    store('flip7-board-'+name,b);
-  }else saveBoard();
+  boards[game].title=t?liveTitle(t):'';saveBoard();
 }
-/* The reset button: counter back to 1 (the archived copy of this game follows) */
-function resetCounter(){
-  counter=1;storeCounter();
-  const b=boards[game],copy=archive.find(a=>a.id===b.archivedId);
-  if(copy){copy.title=freezeTitle(sheet().raw);storeArchive()}
-  drawBoard(false);
-}
+/* The reset button: only the counter goes back to 1, the rest of the title stays */
+function resetCounter(){counter=1;storeCounter();drawBoard(false)}
 $('boardTitle').addEventListener('click',e=>{
   const h=$('boardTitle'),d=sheet();
   if(!d.winners.length||h.classList.contains('editing'))return;
   if(e.target.closest('.resetCount'))return resetCounter();
   h.classList.add('editing');
-  h.innerHTML=`<input maxlength="${TITLE}" aria-label="${T.title}" placeholder="${clean(viewing?d.result:editTitle(defaultTitle()))}" value="${clean(d.raw?editTitle(d.raw):d.title)}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words" enterkeyhint="done">`;
+  h.innerHTML=`<input maxlength="${TITLE}" aria-label="${T.title}" placeholder="${clean(viewing?d.result:editTitle(defaultTitle()))}" value="${clean(viewing?d.raw:editTitle(d.raw))}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words" enterkeyhint="done">`;
   const input=h.firstChild,ofGame=game,ofView=viewing;
   let open=true;
   const close=keep=>{
