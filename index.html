@@ -487,7 +487,7 @@ footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
     <button id="clear">Clear All</button><button id="save" data-t="save">Save</button><button class="icon primary" id="next"></button></footer>
 </main>
 <script>
-const VERSION=63; // raise this number with every upload
+const VERSION=64; // raise this number with every upload
 const CACHE='flip7-app';
 const $=id=>document.getElementById(id);
 /* Shows one label, but reserves the room of all of them */
@@ -680,7 +680,7 @@ function drawPlayers(){
   $('players').innerHTML=options.players.map((p,i)=>`<div class="prow" data-id="${p.id}"><span class="num" aria-hidden="true"><b>${i+1}</b>${icon('bin',22)}</span>
   <input data-i="${i}" data-f="name" maxlength="14" aria-label="${T.playerName(i+1)}" value="${clean(p.name)}" placeholder="${clean(T.playerDefault(i+1))}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words" enterkeyhint="next">
   <input class="short" data-i="${i}" data-f="short" maxlength="3" aria-label="${T.playerShort(i+1)}" value="${clean(p.short)}" placeholder="${clean(shortFor(p,i))}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters" enterkeyhint="next"></div>`).join('');
-  $('addPlayer').hidden=options.players.length>=MAXPLAYERS;
+  $('addPlayer').disabled=options.players.length>=MAXPLAYERS; // at 100 players the plus is greyed out
   drawClearAll();
   if(!$('options').hidden)drawFades();
 }
