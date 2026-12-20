@@ -456,7 +456,7 @@ footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
     <button id="clear">Clear All</button><button id="save" data-t="save">Save</button><button class="icon primary" id="next"></button></footer>
 </main>
 <script>
-const VERSION=47; // raise this number with every upload
+const VERSION=48; // raise this number with every upload
 const CACHE='flip7-app';
 const $=id=>document.getElementById(id);
 /* Shows one label, but reserves the room of all of them */
@@ -900,7 +900,8 @@ $('score1').addEventListener('click',()=>{
 /* Swiping "Score" to the right: a bust for every player in the current round (values already there are replaced).
    Start in the first third, arm by reaching the last third, let go to do it; going back or letting go earlier cancels. */
 const GOLD=[255,216,74],ORANGE=[255,138,46],RED=[240,68,63];
-function swipeColour(f){ // f: 0 = gold, 1 = red, through orange
+function swipeColour(f){ // f: 0 = gold, 1 = red, through orange (at .5)
+  f=Math.min(1,f);
   const[a,b,t]=f<.5?[GOLD,ORANGE,f*2]:[ORANGE,RED,f*2-1];
   return `rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')})`;
 }
@@ -922,9 +923,11 @@ $('score1').addEventListener('pointermove',e=>{
     if(dx<8)return; // small movements still count as a tap
     swipe.on=true;b.classList.add('swiping');label(b,T.bustAll,[T.score,T.bustAll]);
   }
-  const start=swipe.x0-swipe.left,f=Math.min(1,Math.max(0,(e.clientX-swipe.left-start)/(swipe.w*2/3-start)));
-  b.style.background=swipeColour(f);b.style.color=f>.6?'#fff':'';
   swipe.armed=e.clientX-swipe.left>=swipe.w*2/3;
+  // a gradient towards red on the right, showing the direction; stronger the further, fully red when armed
+  const start=swipe.x0-swipe.left,f=swipe.armed?1:Math.min(1,Math.max(0,(e.clientX-swipe.left-start)/(swipe.w*2/3-start)));
+  b.style.background=`linear-gradient(to right,${swipeColour(f)},${swipeColour(.2+.8*f)} 50%,${swipeColour(.55+.45*f)})`;
+  b.style.color=swipe.armed?'#fff':'';
   b.classList.toggle('armed',swipe.armed);
 });
 $('score1').addEventListener('pointerup',e=>{
