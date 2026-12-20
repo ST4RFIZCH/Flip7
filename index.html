@@ -487,7 +487,7 @@ footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
     <button id="clear">Clear All</button><button id="save" data-t="save">Save</button><button class="icon primary" id="next"></button></footer>
 </main>
 <script>
-const VERSION=59; // raise this number with every upload
+const VERSION=60; // raise this number with every upload
 const CACHE='flip7-app';
 const $=id=>document.getElementById(id);
 /* Shows one label, but reserves the room of all of them */
@@ -703,6 +703,7 @@ function rowColour(f,tile){ // from the field colour to red
 $('players').addEventListener('pointerdown',e=>{
   const row=e.target.closest('.prow');
   if(!row||e.button||rowBusy||(e.target.tagName==='INPUT'&&e.target===document.activeElement))return;
+  if(typing())return; // while a field is being edited, a touch on the list only moves the editing or closes the keyboard
   if(rowGesture)resetRows(); // a gesture that never ended properly
   const r=row.getBoundingClientRect();
   rowGesture={row,pid:e.pointerId,x0:e.clientX,y0:e.clientY,y:e.clientY,left:r.left,w:r.width,mode:null,
@@ -745,11 +746,13 @@ function resetRows(){
 }
 /* While dragging or swiping, the list must not scroll */
 $('playerPanel').addEventListener('touchmove',e=>{if(rowGesture&&rowGesture.mode)e.preventDefault()},{passive:false});
-/* Tap on a row: open the field under the finger (the number opens the name) */
+/* Tap on a row: open the field under the finger. The number is only for holding and swiping:
+   a tap there does nothing (and closes the keyboard, if open) */
 $('players').addEventListener('click',e=>{
   const row=e.target.closest('.prow');if(!row||rowTapBlocked||rowBusy||e.target.tagName==='INPUT')return;
   const fields=[...row.querySelectorAll('input')];
-  const f=fields.find(x=>{const r=x.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right})||fields[0];
+  const f=fields.find(x=>{const r=x.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right});
+  if(!f){if(typing())document.activeElement.blur();return}
   f.focus();const n=f.value.length;try{f.setSelectionRange(n,n)}catch(x){}
 });
 function deleteRow(row){
