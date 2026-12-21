@@ -73,11 +73,16 @@ main{position:absolute;inset:0;margin:auto;max-width:600px;max-height:1060px;dis
 .dealer[hidden],#boardInfo[hidden]{display:none}
 /* Saved player lists: a box near the top (room for the keyboard) */
 #listSheet{position:absolute;inset:0;z-index:10;display:grid;grid-template-rows:minmax(0,1fr);align-items:start;justify-items:center;padding:calc(var(--top,16px) + 30px) 20px calc(env(safe-area-inset-bottom) + 20px);background:rgba(8,7,30,.66)}
-#listSheet>div{width:100%;max-width:360px;max-height:100%;display:flex;flex-direction:column;padding:22px 16px 16px;border-radius:22px;background:#2c2963;box-shadow:0 0 0 1.5px #4c4890,0 18px 50px rgba(0,0,0,.45)}
+#listSheet>div{--bg:#2c2963;width:100%;max-width:360px;max-height:100%;display:flex;flex-direction:column;padding:22px 16px 16px;border-radius:22px;background:#2c2963;box-shadow:0 0 0 1.5px #4c4890,0 18px 50px rgba(0,0,0,.45)}
+.vengeance #listSheet>div{--bg:#143558}
 .vengeance #listSheet>div,.vengeance #dealerPick>div{background:#143558;box-shadow:0 0 0 1.5px #336699,0 18px 50px rgba(0,0,0,.45)}
 #listSheet h2{font-size:21px;line-height:1.2;font-weight:800;text-align:center;margin-bottom:14px}
 #listSave input{height:48px;font-size:18px;font-weight:700}
 #listPreview,.savedList small{display:block;margin-top:8px;font-size:14px;line-height:1.35;font-weight:600;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* the saved lists fade out at the edges where there is more to scroll to, like the player list */
+.loadBox{position:relative;flex:0 1 auto;min-height:0;display:flex;flex-direction:column}
+.loadBox[hidden]{display:none}
+.loadBox .fade{left:0;right:0;height:32px}
 #listLoad{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;display:flex;flex-direction:column;gap:8px}
 #listLoad::-webkit-scrollbar{display:none}
 .savedList{display:flex;align-items:center;gap:6px;border-radius:14px;background:var(--tile);box-shadow:inset 0 0 0 1.5px var(--line)}
@@ -535,7 +540,7 @@ footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
 <div id="listSheet" hidden><div role="dialog" aria-modal="true" aria-labelledby="listTitle">
   <h2 id="listTitle"></h2>
   <div id="listSave"><input id="listName" maxlength="30" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><p id="listPreview"></p></div>
-  <div id="listLoad"></div>
+  <div class="loadBox" id="loadBox"><div id="listLoad"></div><i class="fade top"></i><i class="fade bottom"></i></div>
   <div class="sheetButtons"><button id="listCancel" data-t="cancel">Cancel</button><button class="primary" id="listOk"></button></div></div></div>
 
 <div id="dealerPick" hidden><div role="dialog" aria-modal="true" aria-labelledby="dealerPickTitle">
@@ -560,7 +565,7 @@ footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
     <button id="clear">Clear All</button><button id="save" data-t="save">Save</button><button class="icon primary" id="next"></button></footer>
 </main>
 <script>
-const VERSION=73; // raise this number with every upload
+const VERSION=74; // raise this number with every upload
 const CACHE='flip7-app';
 const $=id=>document.getElementById(id);
 /* Shows one label, but reserves the room of all of them */
@@ -910,7 +915,7 @@ let sheetMode=null;
 function openSheet(mode){
   sheetMode=mode;
   $('listTitle').textContent=mode==='save'?T.savePlayers:T.loadPlayers;
-  $('listSave').hidden=mode!=='save';$('listLoad').hidden=mode!=='load';$('listOk').hidden=mode!=='save';
+  $('listSave').hidden=mode!=='save';$('loadBox').hidden=mode!=='load';$('listOk').hidden=mode!=='save';
   if(mode==='save'){
     let n=playerLists.length+1;while(playerLists.some(l=>l.name===T.listDefault(n)))n++;
     $('listName').value=T.listDefault(n);$('listPreview').textContent=listSummary(options.players);
@@ -945,7 +950,14 @@ function drawSavedLists(){
   if(!playerLists.length){box.innerHTML=`<div class="empty">${T.noLists}</div>`;return}
   box.innerHTML=playerLists.map((l,i)=>`<div class="savedList"><button class="pick" data-load="${i}"><b>${clean(l.name)}</b><small>${clean(listSummary(l.players))}</small></button>
     <button class="roundBtn" data-del="${i}" aria-label="${clean(T.deleteList(l.name))}">${icon('bin',20)}</button></div>`).join('');
+  requestAnimationFrame(drawLoadFades);
 }
+function drawLoadFades(){
+  const l=$('listLoad'),box=$('loadBox');
+  box.classList.toggle('moreUp',l.scrollTop>1);
+  box.classList.toggle('moreDown',l.scrollTop+l.clientHeight<l.scrollHeight-1);
+}
+$('listLoad').addEventListener('scroll',drawLoadFades,{passive:true});
 $('listLoad').addEventListener('click',e=>{
   const del=e.target.closest('[data-del]');
   if(del)return twoTaps(del,()=>{playerLists.splice(+del.dataset.del,1);storeLists();drawSavedLists();drawListButtons()});
@@ -965,7 +977,7 @@ $('listSheet').addEventListener('click',e=>{if(e.target===$('listSheet'))closeSh
    Only the list of saved lists may scroll (and only when it has something to scroll). */
 $('listSheet').addEventListener('touchmove',e=>{
   const box=$('listLoad');
-  if(!box.hidden&&box.contains(e.target)&&box.scrollHeight>box.clientHeight)return;
+  if(!$('loadBox').hidden&&box.contains(e.target)&&box.scrollHeight>box.clientHeight)return;
   e.preventDefault();
 },{passive:false});
 $('savePlayers').addEventListener('click',()=>openSheet('save'));
