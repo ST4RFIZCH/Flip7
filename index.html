@@ -560,7 +560,7 @@ footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
     <button id="clear">Clear All</button><button id="save" data-t="save">Save</button><button class="icon primary" id="next"></button></footer>
 </main>
 <script>
-const VERSION=71; // raise this number with every upload
+const VERSION=72; // raise this number with every upload
 const CACHE='flip7-app';
 const $=id=>document.getElementById(id);
 /* Shows one label, but reserves the room of all of them */
@@ -917,6 +917,11 @@ function openSheet(mode){
     drawSaveButton();
   }else drawSavedLists();
   $('listSheet').hidden=false;
+  // the box sits as far below the top of the player list's frame as its sides are from the frame's sides
+  const frame=document.querySelector('.playerFrame').getBoundingClientRect(),box=$('listSheet').firstElementChild;
+  $('listSheet').style.paddingTop='0px';
+  const side=Math.max(0,Math.min(box.getBoundingClientRect().left-frame.left,24));
+  $('listSheet').style.paddingTop=Math.round(frame.top+side)+'px';
   if(mode==='save'){const f=$('listName');f.focus();f.select()}
 }
 function closeSheet(){if(typing())document.activeElement.blur();$('listSheet').hidden=true;sheetMode=null;drawListButtons()}
