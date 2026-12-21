@@ -229,6 +229,9 @@ tfoot .faint{color:color-mix(in srgb,var(--cream) 45%,var(--tile))}
 #options section{display:flex;flex-direction:column;gap:12px}
 .playerPart{flex:1 1 0;min-height:0}
 #options h1{font-size:21px;line-height:1.2;font-weight:800}
+/* the name of a loaded player list, while the list is unchanged */
+.partHead{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+#loadedName{min-width:0;font-size:15px;line-height:1.3;font-weight:600;color:var(--soft);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .playerFrame{flex:1 1 0;min-height:0;display:flex;flex-direction:column;border-radius:16px;border:1.5px solid var(--line);padding:0 10px;overflow:hidden}
 .listBox{flex:1 1 0;min-height:0;position:relative}
 .playerScroll{height:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-y;margin:0 -10px;padding:3px 10px 12px} /* reaches the frame, so a lifted row has room */
@@ -482,7 +485,7 @@ footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
 
 <main id="options" hidden>
   <section class="playerPart">
-    <h1 data-t="players">Players</h1>
+    <div class="partHead"><h1 data-t="players">Players</h1><span id="loadedName"></span></div>
     <div class="playerFrame">
       <div class="colHeads" id="colHeads" aria-hidden="true"><span></span><span data-t="name">Name</span><span data-t="initials">Initials</span></div>
       <div class="listBox" id="listBox">
@@ -565,7 +568,7 @@ footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
     <button id="clear">Clear All</button><button id="save" data-t="save">Save</button><button class="icon primary" id="next"></button></footer>
 </main>
 <script>
-const VERSION=75; // raise this number with every upload
+const VERSION=76; // raise this number with every upload
 const CACHE='flip7-app';
 const $=id=>document.getElementById(id);
 /* Shows one label, but reserves the room of all of them */
@@ -745,7 +748,7 @@ const options=load('flip7-options',{});
 options.rounds=Math.min(MAXROUNDS,Math.max(1,Math.round(Number(options.rounds))||DEFAULT.rounds));
 options.target=Math.min(TARGET[1],Math.max(TARGET[0],Math.round(Number(options.target))||DEFAULT.target));
 options.end=options.end==='rounds'?'rounds':'target'; // the target score is the default
-const storeOptions=()=>store('flip7-options',options);
+const storeOptions=()=>{store('flip7-options',options);if(typeof drawLoadedName==='function')drawLoadedName()};
 storeOptions();
 const suggest=name=>Array.from(name.trim().replace(/\s/g,'')).slice(0,3).join('').toUpperCase();
 /* What an empty field stands for: "Player 3", and as initials the row number, or the start of the name */
@@ -759,7 +762,7 @@ function drawPlayers(){
   <input data-i="${i}" data-f="name" maxlength="14" aria-label="${T.playerName(i+1)}" value="${clean(p.name)}" placeholder="${clean(T.playerDefault(i+1))}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words" enterkeyhint="next">
   <input class="short" data-i="${i}" data-f="short" maxlength="3" aria-label="${T.playerShort(i+1)}" value="${clean(p.short)}" placeholder="${clean(shortFor(p,i))}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters" enterkeyhint="next"></div>`).join('');
   $('addPlayer').disabled=options.players.length>=MAXPLAYERS; // at 100 players the plus is greyed out
-  if(typeof drawListButtons==='function'&&typeof playerLists!=='undefined')drawListButtons();
+  if(typeof drawListButtons==='function'&&typeof playerLists!=='undefined'){drawListButtons();drawLoadedName()}
   drawClearAll();
   if(!$('options').hidden)drawFades();
 }
@@ -943,7 +946,7 @@ $('listOk').addEventListener('click',()=>{
   const list={id:Date.now(),name,time:Date.now(),players:options.players.map(p=>({name:p.name,short:p.short}))};
   const at=playerLists.findIndex(l=>l.name===name);
   if(at>=0)playerLists[at]=list;else playerLists.push(list);
-  storeLists();closeSheet();
+  storeLists();closeSheet();drawLoadedName();
 });
 function drawSavedLists(){
   const box=$('listLoad');
@@ -960,7 +963,7 @@ function drawLoadFades(){
 $('listLoad').addEventListener('scroll',drawLoadFades,{passive:true});
 $('listLoad').addEventListener('click',e=>{
   const del=e.target.closest('[data-del]');
-  if(del)return twoTaps(del,()=>{playerLists.splice(+del.dataset.del,1);storeLists();drawSavedLists();drawListButtons()});
+  if(del)return twoTaps(del,()=>{playerLists.splice(+del.dataset.del,1);storeLists();drawSavedLists();drawListButtons();drawLoadedName()});
   const pick=e.target.closest('[data-load]');if(!pick)return;
   // loading replaces the list; a player who is already there (same name and initials) keeps their scores
   const list=playerLists[+pick.dataset.load],old=[...options.players];
@@ -968,9 +971,16 @@ $('listLoad').addEventListener('click',e=>{
     const at=old.findIndex(o=>o.name===p.name&&o.short===p.short);
     return at>=0?old.splice(at,1)[0]:{id:options.nextId++,name:p.name,short:p.short};
   });
-  removedAll=null;storeOptions();drawPlayers();closeSheet();
+  removedAll=null;options.loadedList=list.id;storeOptions();drawPlayers();closeSheet();
   const panel=$('playerPanel');panel.scrollTop=0;drawFades();
 });
+/* The loaded list's name is shown as long as the players are exactly those of that saved list */
+function drawLoadedName(){
+  if(!Array.isArray(playerLists))return; // too early at start-up
+  const list=playerLists.find(l=>l.id===options.loadedList),ps=options.players;
+  const same=list&&list.players.length===ps.length&&list.players.every((p,i)=>p.name===ps[i].name&&p.short===ps[i].short);
+  $('loadedName').textContent=same?list.name:'';
+}
 $('listCancel').addEventListener('click',closeSheet);
 $('listSheet').addEventListener('click',e=>{if(e.target===$('listSheet'))closeSheet()}); // a tap beside the box
 /* With the keyboard up, iOS lets the whole screen be dragged up and down: not here.
