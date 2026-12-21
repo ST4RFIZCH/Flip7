@@ -568,7 +568,7 @@ footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
     <button id="clear">Clear All</button><button id="save" data-t="save">Save</button><button class="icon primary" id="next"></button></footer>
 </main>
 <script>
-const VERSION=76; // raise this number with every upload
+const VERSION=77; // raise this number with every upload
 const CACHE='flip7-app';
 const $=id=>document.getElementById(id);
 /* Shows one label, but reserves the room of all of them */
@@ -946,6 +946,7 @@ $('listOk').addEventListener('click',()=>{
   const list={id:Date.now(),name,time:Date.now(),players:options.players.map(p=>({name:p.name,short:p.short}))};
   const at=playerLists.findIndex(l=>l.name===name);
   if(at>=0)playerLists[at]=list;else playerLists.push(list);
+  options.loadedList=list.id;storeOptions(); // the list on screen is now that saved list
   storeLists();closeSheet();drawLoadedName();
 });
 function drawSavedLists(){
@@ -974,7 +975,7 @@ $('listLoad').addEventListener('click',e=>{
   removedAll=null;options.loadedList=list.id;storeOptions();drawPlayers();closeSheet();
   const panel=$('playerPanel');panel.scrollTop=0;drawFades();
 });
-/* The loaded list's name is shown as long as the players are exactly those of that saved list */
+/* The name of the list just loaded or saved is shown as long as the players are exactly those of that saved list */
 function drawLoadedName(){
   if(!Array.isArray(playerLists))return; // too early at start-up
   const list=playerLists.find(l=>l.id===options.loadedList),ps=options.players;
