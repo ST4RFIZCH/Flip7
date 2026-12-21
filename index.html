@@ -52,13 +52,19 @@ main{position:absolute;inset:0;margin:auto;max-width:600px;max-height:1060px;dis
 .head{flex:none;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 .head>div{min-width:0}
 .head p{white-space:nowrap;font-size:15px;line-height:1.3;font-weight:600;color:var(--soft)}
-/* Right side: the game variant (archived games) on top, level with the title, "Brutal Mode" at the bottom */
-.head{align-items:stretch}
-.head>div:first-child{align-self:flex-start}
-.headSide{flex:none;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:4px}
-#boardVariant{margin-top:3px;text-align:right}
+/* Scoreboard head: the title across the whole width (beside it only the game variant of an archived game),
+   below it the dealer or the date on the left and "Brutal Mode" on the right */
+#boardHead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center}
+#boardHead>#boardTitle{grid-column:1/-1;grid-row:1}
+#boardHead.withVariant>#boardTitle{grid-column:1}
+#boardVariant{grid-column:2;grid-row:1;align-self:start;margin-top:3px;text-align:right}
+#boardHead>.dealer,#boardHead>#boardInfo{grid-column:1;grid-row:2}
+#boardHead>.dealer{justify-self:start}
+#boardHead>.tag{grid-column:2;grid-row:2;justify-self:end;margin:2px 0 0}
 #boardVariant[hidden]{display:none}
-.headSide .tag{margin-top:auto}
+/* while playing: one line, "200 Points" smaller and centred beside "Round 1 ·" */
+#boardTitle.live{display:flex;align-items:center;gap:.28em;white-space:nowrap}
+#boardTitle.live small{font-size:19px;font-weight:800}
 /* Below the title: the dealer of the current round (a tap opens the picker), or the date of an archived game */
 .dealer{display:flex;align-items:center;gap:7px;max-width:100%;margin-top:2px;padding:2px 0;font-size:16px;line-height:1.3;font-weight:700;color:var(--soft);text-align:left}
 .dealer .i{flex:none;color:var(--soft)}
@@ -477,10 +483,9 @@ footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
 </main>
 
 <main id="board" hidden>
-  <div class="head"><div><h1 id="boardTitle"></h1>
+  <div class="head" id="boardHead"><h1 id="boardTitle"></h1><p id="boardVariant"></p>
     <button class="dealer" id="dealer"><svg class="i" width="20" height="17" aria-hidden="true"><use href="#i-hand"/></svg><span id="dealerName"></span></button>
-    <p id="boardInfo"></p></div>
-    <div class="headSide"><p id="boardVariant"></p><span class="tag" id="boardBrutal" data-t="brutalMode">Brutal Mode</span></div></div>
+    <p id="boardInfo"></p><span class="tag" id="boardBrutal" data-t="brutalMode">Brutal Mode</span></div>
   <div class="boardWrap" id="boardWrap"></div>
   <footer>
     <button class="icon" id="boardMenu" aria-label="Back" data-ta="back"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-back"/></svg></button>
@@ -502,7 +507,7 @@ footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
     <button class="icon" id="deleteSelected" aria-label="Delete Selected" data-ta="deleteSelected"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-bin"/></svg></button>
     <button class="icon" id="importGames" aria-label="Import" data-ta="import"><svg class="i" width="26" height="26" aria-hidden="true"><use href="#i-import"/></svg></button>
     <button class="icon" id="exportGames" aria-label="Export" data-ta="export"><svg class="i" width="26" height="26" aria-hidden="true"><use href="#i-export"/></svg></button></footer>
-  <input type="file" id="file" accept=".fl7" hidden>
+  <input type="file" id="file" accept="application/octet-stream" hidden>
 </main>
 
 <div id="dealerPick" hidden><div role="dialog" aria-modal="true" aria-labelledby="dealerPickTitle">
@@ -527,7 +532,7 @@ footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
     <button id="clear">Clear All</button><button id="save" data-t="save">Save</button><button class="icon primary" id="next"></button></footer>
 </main>
 <script>
-const VERSION=68; // raise this number with every upload
+const VERSION=69; // raise this number with every upload
 const CACHE='flip7-app';
 const $=id=>document.getElementById(id);
 /* Shows one label, but reserves the room of all of them */
@@ -1085,6 +1090,7 @@ function drawBoard(follow=true){
   const reach=Math.max(latest,now); // the current round can always be selected, later ones cannot
   $('board').classList.toggle('archived',!!viewing);
   $('boardInfo').hidden=$('boardVariant').hidden=!viewing;
+  $('boardHead').classList.toggle('withVariant',!!viewing);
   if(viewing)$('boardVariant').textContent=gameTitle(game);
   if(viewing)$('boardInfo').textContent=`${dateOf(viewing.time)}, ${timeOf(viewing.time)}`;
   const di=!viewing&&!done&&ps.length?dealerAt(d):-1,dealer=di>=0?ps[di]:null;
@@ -1114,8 +1120,12 @@ function drawBoard(follow=true){
     $('addPlayers').addEventListener('click',()=>go('options',game));
     return;
   }
+  $('boardTitle').classList.toggle('live',!done);
   if(done)$('boardTitle').innerHTML=titleHtml(d);
-  else $('boardTitle').textContent=d.target?T.roundTarget(now+1,d.target):T.roundOf(now+1,n);
+  else if(d.target){ // "Round 1 ·" and, smaller, "200 Points"
+    const [a,...rest]=T.roundTarget(now+1,d.target).split(' · ');
+    $('boardTitle').innerHTML=rest.length?`<span>${clean(a)} ·</span><small>${clean(rest.join(' · '))}</small>`:clean(a);
+  }else $('boardTitle').textContent=T.roundOf(now+1,n);
   let h='<div class="scroll"><table><thead><tr><th class="corner"></th>'+ps.map((p,i)=>`<th${i===di?' class="dealerCol"':''}><button data-slot="${p.slot}" aria-label="${viewing?clean(p.name):T.addScoreFor(clean(p.name))}">${clean(p.short)}</button></th>`).join('')+'</tr></thead><tbody>';
   for(let i=0;i<n;i++)h+=`<tr class="${i===now?'now':''}"><th><button data-pick="${i}" aria-pressed="false" aria-label="${T.totalsUpTo(i+1)}"${i>reach?' disabled':''}>${i+1}</button></th>`+ps.map(p=>{
     const v=p.values[i];
