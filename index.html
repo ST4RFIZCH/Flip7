@@ -71,6 +71,28 @@ main{position:absolute;inset:0;margin:auto;max-width:600px;max-height:1060px;dis
 .dealer span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dealer:active{opacity:.6}
 .dealer[hidden],#boardInfo[hidden]{display:none}
+/* Saved player lists: a box near the top (room for the keyboard) */
+#listSheet{position:absolute;inset:0;z-index:10;display:grid;align-items:start;justify-items:center;padding:calc(var(--top,16px) + 30px) 20px 20px;background:rgba(8,7,30,.66)}
+#listSheet>div{width:100%;max-width:360px;max-height:100%;display:flex;flex-direction:column;padding:22px 16px 16px;border-radius:22px;background:#2c2963;box-shadow:0 0 0 1.5px #4c4890,0 18px 50px rgba(0,0,0,.45)}
+.vengeance #listSheet>div,.vengeance #dealerPick>div{background:#143558;box-shadow:0 0 0 1.5px #336699,0 18px 50px rgba(0,0,0,.45)}
+#listSheet h2{font-size:21px;line-height:1.2;font-weight:800;text-align:center;margin-bottom:14px}
+#listSave input{height:48px;font-size:18px;font-weight:700}
+#listPreview,.savedList small{display:block;margin-top:8px;font-size:14px;line-height:1.35;font-weight:600;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#listLoad{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;display:flex;flex-direction:column;gap:8px}
+#listLoad::-webkit-scrollbar{display:none}
+.savedList{display:flex;align-items:center;gap:6px;border-radius:14px;background:var(--tile);box-shadow:inset 0 0 0 1.5px var(--line)}
+.savedList .pick{flex:1;min-width:0;padding:10px 4px 10px 14px;text-align:left}
+.savedList .pick b{display:block;font-size:17px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.savedList .pick small{margin-top:2px}
+.savedList .pick:active{opacity:.6}
+.savedList .roundBtn{margin-right:8px;color:var(--soft)}
+#listLoad .empty{padding:14px 0 6px;text-align:center;font-size:16px;font-weight:600;color:var(--soft)}
+.sheetButtons{display:flex;gap:10px;margin-top:16px}
+.sheetButtons button{flex:1;height:50px;border-radius:12px;font-size:17px;font-weight:700;background:#4c4890;color:var(--cream)}
+.vengeance .sheetButtons button{background:#336699}
+.sheetButtons .primary,.vengeance .sheetButtons .primary{background:var(--gold);color:var(--ink)}
+.sheetButtons button:active{filter:brightness(1.1)}
+.sheetButtons button:disabled{opacity:.4}
 /* The dealer picker: a wheel like the iOS pickers */
 #dealerPick{position:absolute;inset:0;z-index:10;display:grid;place-items:center;padding:24px;background:rgba(8,7,30,.66)}
 #dealerPick>div{width:100%;max-width:340px;padding:22px 16px 16px;border-radius:22px;background:#2c2963;box-shadow:0 0 0 1.5px #4c4890,0 18px 50px rgba(0,0,0,.45);text-align:center}
@@ -510,6 +532,12 @@ footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
   <input type="file" id="file" accept="application/octet-stream" hidden>
 </main>
 
+<div id="listSheet" hidden><div role="dialog" aria-modal="true" aria-labelledby="listTitle">
+  <h2 id="listTitle"></h2>
+  <div id="listSave"><input id="listName" maxlength="30" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><p id="listPreview"></p></div>
+  <div id="listLoad"></div>
+  <div class="sheetButtons"><button id="listCancel" data-t="cancel">Cancel</button><button class="primary" id="listOk"></button></div></div></div>
+
 <div id="dealerPick" hidden><div role="dialog" aria-modal="true" aria-labelledby="dealerPickTitle">
   <h2 id="dealerPickTitle" data-t="dealer">Dealer</h2>
   <div class="wheelBox"><div class="band"></div><div class="wheel" id="wheel"></div></div>
@@ -532,7 +560,7 @@ footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
     <button id="clear">Clear All</button><button id="save" data-t="save">Save</button><button class="icon primary" id="next"></button></footer>
 </main>
 <script>
-const VERSION=69; // raise this number with every upload
+const VERSION=70; // raise this number with every upload
 const CACHE='flip7-app';
 const $=id=>document.getElementById(id);
 /* Shows one label, but reserves the room of all of them */
@@ -563,7 +591,7 @@ const LANGS={
     playersRounds:(p,r)=>`${p} ${p===1?'Player':'Players'}, ${r} ${r===1?'Round':'Rounds'}`,playersTarget:(p,v)=>`${p} ${p===1?'Player':'Players'}, ${v} Points`,noPlayers:'No Players Yet',
     // players
     players:'Players',name:'Name',initials:'Initials',playerName:i=>`Player ${i} Name`,playerShort:i=>`Player ${i} Initials`,
-    playerDefault:i=>`Player ${i}`,addPlayer:'Add Player',deleteAll:'Delete All Players',savePlayers:'Save Player List',loadPlayers:'Load Player List',
+    playerDefault:i=>`Player ${i}`,addPlayer:'Add Player',deleteAll:'Delete All Players',savePlayers:'Save Player List',loadPlayers:'Load Player List',listDefault:n=>`List ${n}`,replace:'Replace',load:'Load',noLists:'No Saved Lists Yet',deleteList:name=>`Delete ${name}`,playersN:n=>`${n} ${n===1?'Player':'Players'}`,
     endOfGame:'End of Game',numberOfRounds:'Number of Rounds',fewer:'Fewer Rounds',more:'More Rounds',
     targetScore:'Target Score',lowerTarget:'Lower Target Score',higherTarget:'Higher Target Score',done:'Done',
     // scoreboard
@@ -601,7 +629,7 @@ const LANGS={
     playersRounds:(p,r)=>`${p===1?`1 Spieler`:`${p} Spieler`}, ${r===1?`1 Runde`:`${r} Runden`}`,playersTarget:(p,v)=>`${p===1?`1 Spieler`:`${p} Spieler`}, ${`${v} Punkte`}`,noPlayers:'Noch keine Spieler',
     // players
     players:'Spieler',name:'Name',initials:'Initialen',playerName:i=>`Spieler ${i} Name`,playerShort:i=>`Spieler ${i} Initialen`,
-    playerDefault:i=>`Spieler ${i}`,addPlayer:'Spieler hinzufügen',deleteAll:'Delete All Players',savePlayers:'Save Player List',loadPlayers:'Load Player List',
+    playerDefault:i=>`Spieler ${i}`,addPlayer:'Spieler hinzufügen',deleteAll:'Delete All Players',savePlayers:'Save Player List',loadPlayers:'Load Player List',listDefault:n=>`List ${n}`,replace:'Replace',load:'Load',noLists:'No Saved Lists Yet',deleteList:name=>`Delete ${name}`,playersN:n=>`${n} ${n===1?'Player':'Players'}`,
     endOfGame:'Spielende',numberOfRounds:'Anzahl Runden',fewer:'Weniger Runden',more:'Mehr Runden',
     targetScore:'Punktzahl',lowerTarget:'Punktzahl verringern',higherTarget:'Punktzahl erhöhen',done:'Fertig',
     // scoreboard
@@ -726,6 +754,7 @@ function drawPlayers(){
   <input data-i="${i}" data-f="name" maxlength="14" aria-label="${T.playerName(i+1)}" value="${clean(p.name)}" placeholder="${clean(T.playerDefault(i+1))}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words" enterkeyhint="next">
   <input class="short" data-i="${i}" data-f="short" maxlength="3" aria-label="${T.playerShort(i+1)}" value="${clean(p.short)}" placeholder="${clean(shortFor(p,i))}" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters" enterkeyhint="next"></div>`).join('');
   $('addPlayer').disabled=options.players.length>=MAXPLAYERS; // at 100 players the plus is greyed out
+  if(typeof drawListButtons==='function'&&typeof playerLists!=='undefined')drawListButtons();
   drawClearAll();
   if(!$('options').hidden)drawFades();
 }
@@ -867,9 +896,68 @@ $('clearPlayers').addEventListener('click',()=>{
   if(removedAll){options.players=removedAll;removedAll=null;storeOptions();drawPlayers();drawFades();return}
   twoTaps(b,()=>{removedAll=options.players;options.players=[];storeOptions();drawPlayers();drawFades()});
 });
-/* Save and load a player list: still to come */
-$('savePlayers').addEventListener('click',()=>{});
-$('loadPlayers').addEventListener('click',()=>{});
+/* ---------- Saved player lists (kept in the app): [{id,name,time,players:[{name,short}]}] ---------- */
+var playerLists=load('flip7-player-lists',[]); // var: drawPlayers asks for it before this line runs
+playerLists=(Array.isArray(playerLists)?playerLists:[]).filter(l=>l&&typeof l.name==='string'&&Array.isArray(l.players));
+const storeLists=()=>store('flip7-player-lists',playerLists);
+function drawListButtons(){$('savePlayers').disabled=!options.players.length;$('loadPlayers').disabled=!playerLists.length}
+/* A short line about a list: "4 Players · ANN, BOB, …" */
+function listSummary(players){
+  const shorts=players.map((p,i)=>p.short.trim()||shortFor(p,i));
+  return T.playersN(players.length)+(players.length?' · '+shorts.join(', '):'');
+}
+let sheetMode=null;
+function openSheet(mode){
+  sheetMode=mode;
+  $('listTitle').textContent=mode==='save'?T.savePlayers:T.loadPlayers;
+  $('listSave').hidden=mode!=='save';$('listLoad').hidden=mode!=='load';$('listOk').hidden=mode!=='save';
+  if(mode==='save'){
+    let n=playerLists.length+1;while(playerLists.some(l=>l.name===T.listDefault(n)))n++;
+    $('listName').value=T.listDefault(n);$('listPreview').textContent=listSummary(options.players);
+    drawSaveButton();
+  }else drawSavedLists();
+  $('listSheet').hidden=false;
+  if(mode==='save'){const f=$('listName');f.focus();f.select()}
+}
+function closeSheet(){if(typing())document.activeElement.blur();$('listSheet').hidden=true;sheetMode=null;drawListButtons()}
+/* "Save" becomes "Replace" when a list with that name exists */
+function drawSaveButton(){
+  const name=$('listName').value.trim();
+  $('listOk').textContent=playerLists.some(l=>l.name===name)?T.replace:T.save;
+  $('listOk').disabled=!name;
+}
+$('listName').addEventListener('input',drawSaveButton);
+$('listName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('listOk').click()}});
+$('listOk').addEventListener('click',()=>{
+  const name=$('listName').value.trim();if(!name)return;
+  const list={id:Date.now(),name,time:Date.now(),players:options.players.map(p=>({name:p.name,short:p.short}))};
+  const at=playerLists.findIndex(l=>l.name===name);
+  if(at>=0)playerLists[at]=list;else playerLists.push(list);
+  storeLists();closeSheet();
+});
+function drawSavedLists(){
+  const box=$('listLoad');
+  if(!playerLists.length){box.innerHTML=`<div class="empty">${T.noLists}</div>`;return}
+  box.innerHTML=playerLists.map((l,i)=>`<div class="savedList"><button class="pick" data-load="${i}"><b>${clean(l.name)}</b><small>${clean(listSummary(l.players))}</small></button>
+    <button class="roundBtn" data-del="${i}" aria-label="${clean(T.deleteList(l.name))}">${icon('bin',20)}</button></div>`).join('');
+}
+$('listLoad').addEventListener('click',e=>{
+  const del=e.target.closest('[data-del]');
+  if(del)return twoTaps(del,()=>{playerLists.splice(+del.dataset.del,1);storeLists();drawSavedLists();drawListButtons()});
+  const pick=e.target.closest('[data-load]');if(!pick)return;
+  // loading replaces the list; a player who is already there (same name and initials) keeps their scores
+  const list=playerLists[+pick.dataset.load],old=[...options.players];
+  options.players=list.players.slice(0,MAXPLAYERS).map(p=>{
+    const at=old.findIndex(o=>o.name===p.name&&o.short===p.short);
+    return at>=0?old.splice(at,1)[0]:{id:options.nextId++,name:p.name,short:p.short};
+  });
+  removedAll=null;storeOptions();drawPlayers();closeSheet();
+  const panel=$('playerPanel');panel.scrollTop=0;drawFades();
+});
+$('listCancel').addEventListener('click',closeSheet);
+$('listSheet').addEventListener('click',e=>{if(e.target===$('listSheet'))closeSheet()}); // a tap beside the box
+$('savePlayers').addEventListener('click',()=>openSheet('save'));
+$('loadPlayers').addEventListener('click',()=>openSheet('load'));
 /* The column heads: a tap scrolls to the top, a double tap to the end */
 {
   let wait=null; // waits for a possible second tap, so the list does not first move up
