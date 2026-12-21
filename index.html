@@ -568,7 +568,7 @@ footer #toArchive:disabled{opacity:1;background:var(--tile);color:var(--soft)}
     <button id="clear">Clear All</button><button id="save" data-t="save">Save</button><button class="icon primary" id="next"></button></footer>
 </main>
 <script>
-const VERSION=77; // raise this number with every upload
+const VERSION=78; // raise this number with every upload
 const CACHE='flip7-app';
 const $=id=>document.getElementById(id);
 /* Shows one label, but reserves the room of all of them */
@@ -1033,10 +1033,11 @@ function stepRounds(d,key,tens=false){
   if(v===now)return false;
   options[key]=v;drawRounds();storeOptions();return true;
 }
-/* A double tap on the number sets it back to its default */
+/* A tap on the number chooses its option; a double tap sets the number back to its default */
 for(const key of ['rounds','target']){
   let last=0;
   $(key).addEventListener('click',()=>{
+    choose(key);
     const t=Date.now();
     if(t-last<400){last=0;choose(key);options[key]=DEFAULT[key];drawRounds();storeOptions()}else last=t;
   });
